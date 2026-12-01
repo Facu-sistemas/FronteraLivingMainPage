@@ -1,0 +1,125 @@
+---
+import { contacto } from '../data/sitio';
+
+interface Props {
+  /** Alto relativo del mapa: más alto en celular, más apaisado en escritorio. */
+  variante?: 'normal' | 'ancho';
+}
+const { variante = 'normal' } = Astro.props;
+const [lat, lng] = contacto.coordenadas;
+---
+
+<!-- Leaflet se descarga recién cuando el mapa se acerca a la pantalla.
+     Sin JS (o hasta que carga) se ve la dirección con el link a Google Maps. -->
+<div class:list={['mapa', `mapa--${variante}`]} data-mapa data-lat={lat} data-lng={lng}>
+  <div class="mapa-lienzo" data-lienzo role="region" aria-label="Mapa con la ubicación de la fábrica de Frontera Living"></div>
+  <div class="mapa-tarjeta">
+    <p class="antetitulo">La fábrica</p>
+    <p class="mapa-dir">{contacto.direccion}<br />{contacto.ciudad}</p>
+    <div class="botones">
+      <a class="boton boton--rojo" href={contacto.comoLlegar} rel="noopener">Cómo llegar</a>
+      <a class="boton" href={contacto.telefonos[0].href}>Llamar</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const cargar = async (caja: HTMLElement) => {
+    const [{ default: L }] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+    const lienzo = caja.querySelector<HTMLElement>('[data-lienzo]')!;
+    const punto: [number, number] = [Number(caja.dataset.lat), Number(caja.dataset.lng)];
+    const tactil = matchMedia('(pointer: coarse)').matches;
+
+    const mapa = L.map(lienzo, {
+      center: punto,
+      zoom: 15,
+      scrollWheelZoom: false, // la ruedita sigue scrolleando la página
+      dragging: !tactil, // en celular un dedo scrollea la página, no el mapa
+      attributionControl: true,
+    });
+
+    // Mosaicos de OpenStreetMap (sin clave). Se pasan a gris por CSS para acompañar la paleta.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(mapa);
+
+    const icono = L.divIcon({
+      className: 'mapa-marcador',
+      html: '<span></span>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+    L.marker(punto, { icon: icono, title: 'Frontera Living', alt: 'Frontera Living', keyboard: false }).addTo(mapa);
+    caja.classList.add('mapa--listo');
+  };
+
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        observador.unobserve(e.target);
+        cargar(e.target as HTMLElement).catch(() => {
+          /* si falla, queda la tarjeta con la dirección */
+        });
+      }
+    },
+    { rootMargin: '300px' },
+  );
+  document.querySelectorAll<HTMLElement>('[data-mapa]').forEach((m) => observador.observe(m));
+</script>
+
+<style>
+  .mapa {
+    position: relative;
+    display: grid;
+    background: var(--gris-claro);
+    isolation: isolate;
+  }
+  .mapa-lienzo {
+    aspect-ratio: 4 / 5;
+    background:
+      linear-gradient(var(--blanco) 0 0) 0 38% / 100% var(--calle) no-repeat,
+      linear-gradient(var(--blanco) 0 0) 62% 0 / var(--calle) 100% no-repeat,
+      var(--gris-claro);
+    z-index: 0;
+  }
+  .mapa--listo .mapa-lienzo { background: var(--gris-claro); }
+  .mapa-tarjeta {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem var(--margen) 2rem;
+    background: var(--blanco);
+    border: 1px solid var(--gris-claro);
+  }
+  .mapa-dir { font-size: 1.2rem; font-weight: 600; line-height: 1.4; }
+
+  @media (min-width: 48rem) {
+    .mapa-lienzo { aspect-ratio: 16 / 9; }
+    .mapa--ancho .mapa-lienzo { aspect-ratio: 21 / 9; }
+    .mapa-tarjeta {
+      position: absolute;
+      inset-block-end: 1.5rem;
+      inset-inline-start: 1.5rem;
+      z-index: 1000; /* por encima de las capas de Leaflet */
+      max-inline-size: 24rem;
+      padding: 1.5rem;
+      border: 0;
+      box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+    }
+  }
+
+  /* Marcador: un bloque rojo de la grilla con borde blanco, como en el isologo */
+  .mapa :global(.mapa-marcador span) {
+    display: block;
+    inline-size: 28px;
+    block-size: 28px;
+    background: var(--rojo);
+    border: 4px solid var(--blanco);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  }
+  .mapa :global(.leaflet-container) { font-family: var(--fuente); background: var(--gris-claro); }
+  .mapa :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(0.92) brightness(1.04); }
+  .mapa :global(.leaflet-control-attribution) { font-size: 0.7rem; }
+  .mapa :global(.leaflet-bar a) { inline-size: 2.75rem; block-size: 2.75rem; line-height: 2.75rem; }
+</style>

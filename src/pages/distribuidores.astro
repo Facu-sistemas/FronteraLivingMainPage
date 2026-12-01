@@ -2,10 +2,39 @@
 import Base from '../layouts/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import { contacto } from '../data/sitio';
+
+// Hechos de la empresa (guía y manual de marca), no promesas comerciales.
+const motivos = [
+  { titulo: 'Fábrica propia', texto: 'Producimos en nuestra planta del parque industrial de San Francisco, Córdoba, con poliéster de producción propia.' },
+  { titulo: 'Más de 45 años', texto: 'Una marca con trayectoria fabricando juegos de living de alta calidad.' },
+  { titulo: 'Living y descanso', texto: 'Sillones Línea Moderna y Clásica, y colchones y sommiers Natural Soft.' },
+];
 ---
 
 <Base titulo="Distribuidores" descripcion="Sumate a la red de mueblerías y distribuidores de Frontera Living y Natural Soft.">
   <EncabezadoPagina antetitulo="Distribuidores" titulo="Quiero ser distribuidor" bajada="Si tenés una mueblería o distribuís muebles y colchones, trabajemos juntos.">
-    <p class="aviso">El formulario para sumarse a la red está en preparación. Por ahora, comunicate con el área comercial al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+    <div class="botones"><a class="boton boton--rojo" href={contacto.telefonos[0].href}>Llamar a comercial</a></div>
   </EncabezadoPagina>
+
+  <section class="seccion seccion--gris" aria-labelledby="t-motivos">
+    <div class="contenedor">
+      <h2 id="t-motivos" class="encabezado-seccion">Por qué Frontera Living</h2>
+      <ol class="motivos">
+        {motivos.map((m) => (
+          <li>
+            <h3>{m.titulo}</h3>
+            <p>{m.texto}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="aviso">El formulario para sumarse a la red está en preparación. Mientras tanto, comunicate con el área comercial al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .motivos { list-style: none; padding: 0; display: grid; gap: var(--calle); counter-reset: motivo; margin-block-end: 2.5rem; }
+  .motivos li { display: grid; gap: 0.75rem; align-content: start; padding: 2rem 1.5rem; background: var(--blanco); counter-increment: motivo; }
+  .motivos li::before { content: '0' counter(motivo); font-size: 2.5rem; font-weight: 800; line-height: 1; color: var(--rojo); }
+  @media (min-width: 64rem) { .motivos { grid-template-columns: repeat(3, 1fr); } }
+</style>

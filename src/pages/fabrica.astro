@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Mapa from '../components/Mapa.astro';
 import { numeros } from '../data/sitio';
 ---
 
@@ -37,6 +38,14 @@ import { numeros } from '../data/sitio';
         {['Compromiso', 'Confianza', 'Responsabilidad', 'Respeto', 'Honestidad', 'Humildad'].map((v) => <li>{v}</li>)}
       </ul>
     </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-donde" style="padding-block-end: 0">
+    <div class="contenedor encabezado-seccion">
+      <p class="antetitulo">Dónde estamos</p>
+      <h2 id="t-donde">Parque industrial de San Francisco</h2>
+    </div>
+    <Mapa variante="ancho" />
   </section>
 </Base>
 

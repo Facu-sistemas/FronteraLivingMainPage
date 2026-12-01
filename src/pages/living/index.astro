@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import FilaProducto from '../../components/FilaProducto.astro';
 import TarjetaProducto from '../../components/TarjetaProducto.astro';
+import portada from '../../assets/productos/onix/onix-2cpos-amarillo-abierto.webp';
 
 const living = (await getCollection('productos', (p) => p.data.seccion === 'living')).sort((a, b) => a.data.orden - b.data.orden);
 const moderna = living.filter((p) => p.data.linea === 'moderna');
@@ -12,23 +14,36 @@ const modelosClasica = ['Paris', 'Berlin', 'Limay', 'Madrid', 'Tokio', 'Lisboa']
 ---
 
 <Base titulo="Living" descripcion="Sillones, sofás, rinconeros y butacones fabricados en San Francisco, Córdoba. Línea Moderna y Línea Clásica.">
-  <EncabezadoPagina antetitulo="Living" titulo="Sillones hechos en fábrica propia" bajada="Más de 45 años fabricando juegos de living. Dos líneas: Moderna y Clásica." />
+  <EncabezadoPagina
+    antetitulo="Living"
+    titulo="Sillones hechos en fábrica propia"
+    bajada="Más de 45 años fabricando juegos de living en San Francisco, Córdoba. Dos líneas: Moderna y Clásica."
+    foto={portada}
+    fotoAlt="Sofá Onix amarillo con los asientos extendidos"
+  >
+    <nav class="saltos" aria-label="Líneas">
+      <a href="#moderna">Línea Moderna</a>
+      <a href="#clasica">Línea Clásica</a>
+    </nav>
+  </EncabezadoPagina>
 
-  <section class="seccion" aria-labelledby="t-moderna" style="padding-block-start: 0">
+  <section id="moderna" class="seccion seccion--gris" aria-labelledby="t-moderna">
     <div class="contenedor">
       <div class="encabezado-seccion">
+        <p class="antetitulo">{moderna.length} modelos</p>
         <h2 id="t-moderna">Línea Moderna</h2>
         <p>Poltronas, sofás, individuales, rinconeros, sofá cama y puff.</p>
       </div>
-      <div class="grilla-productos">
-        {moderna.map((producto) => <TarjetaProducto producto={producto} />)}
+      <div class="filas">
+        {moderna.map((producto, i) => <FilaProducto producto={producto} invertida={i % 2 === 1} />)}
       </div>
     </div>
   </section>
 
-  <section class="seccion seccion--gris" aria-labelledby="t-clasica">
+  <section id="clasica" class="seccion" aria-labelledby="t-clasica">
     <div class="contenedor">
       <div class="encabezado-seccion">
+        <p class="antetitulo">{modelosClasica.length} modelos</p>
         <h2 id="t-clasica">Línea Clásica</h2>
         <p>Modelos con nombre de ciudad, de líneas tradicionales.</p>
       </div>
@@ -36,7 +51,7 @@ const modelosClasica = ['Paris', 'Berlin', 'Limay', 'Madrid', 'Tokio', 'Lisboa']
         <div class="grilla-productos">{clasica.map((producto) => <TarjetaProducto producto={producto} />)}</div>
       ) : (
         <ul class="modelos">
-          {modelosClasica.map((m) => <li>{m}</li>)}
+          {modelosClasica.map((m) => <li><span>{m}</span></li>)}
         </ul>
       )}
     </div>
@@ -44,18 +59,34 @@ const modelosClasica = ['Paris', 'Berlin', 'Limay', 'Madrid', 'Tokio', 'Lisboa']
 </Base>
 
 <style>
+  .saltos { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .saltos a {
+    display: inline-block;
+    padding-block: 0.6rem;
+    font-weight: 600;
+    font-size: var(--t-chico);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration-color: var(--rojo);
+    text-decoration-thickness: 2px;
+  }
+  .filas { display: grid; gap: clamp(3.5rem, 2rem + 5vw, 7rem); }
   .modelos {
     list-style: none;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--calle);
   }
   .modelos li {
-    padding: 2rem 1.25rem;
-    background: var(--blanco);
+    display: grid;
+    align-items: end;
+    aspect-ratio: 4 / 3;
+    padding: 1.25rem;
+    background: var(--gris-claro);
     font-size: var(--t-h3);
     font-weight: 800;
     text-transform: uppercase;
   }
+  @media (min-width: 48rem) { .modelos { grid-template-columns: repeat(3, 1fr); } }
 </style>

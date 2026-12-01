@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  producto: CollectionEntry<'productos'>;
+  /** Alterna el lado de la foto en escritorio */
+  invertida?: boolean;
+}
+const { producto, invertida = false } = Astro.props;
+const d = producto.data;
+const href = `/${d.seccion}/${producto.id}/`;
+const miniaturas = d.galeria.slice(0, 3);
+---
+
+<article class:list={['fila', { 'fila--invertida': invertida }]}>
+  <a class="bloque-foto principal" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={d.portada} alt="" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 55vw, 100vw" loading="lazy" />
+  </a>
+  <div class="info pila" style="--espacio: 1rem">
+    <p class="antetitulo">{d.tipo}</p>
+    <h3 class="nombre"><a href={href}>{d.nombre}</a></h3>
+    <p>{d.resumen}</p>
+    {d.variantes.length > 0 && (
+      <ul class="chips" aria-label="Versiones">
+        {d.variantes.slice(0, 5).map((v) => <li>{v}</li>)}
+        {d.variantes.length > 5 && <li>+{d.variantes.length - 5} más</li>}
+      </ul>
+    )}
+    {miniaturas.length > 0 && (
+      <div class="miniaturas" aria-hidden="true">
+        {miniaturas.map((m) => (
+          <div class="bloque-foto"><Image src={m.src} alt="" widths={[240, 400]} sizes="10rem" loading="lazy" /></div>
+        ))}
+      </div>
+    )}
+    <a class="boton boton--rojo" href={href}>Ver {d.nombre}</a>
+  </div>
+</article>
+
+<style>
+  .fila { display: grid; gap: 1.75rem; align-items: center; }
+  .principal { aspect-ratio: 4 / 3; padding: 7%; transition: background-color var(--rapido); }
+  .principal:hover { background: #E4E4E4; }
+  .nombre { font-size: var(--t-h2); }
+  .nombre a { text-decoration: none; }
+  .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chips li { padding: 0.3rem 0.7rem; background: var(--gris-claro); font-size: 0.8rem; font-weight: 600; }
+  .miniaturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--calle); max-inline-size: 26rem; }
+  .miniaturas .bloque-foto { aspect-ratio: 1; padding: 8%; }
+  .boton { justify-self: start; }
+
+  @media (min-width: 64rem) {
+    .fila { grid-template-columns: 1.3fr 1fr; gap: 4rem; }
+    .fila--invertida { grid-template-columns: 1fr 1.3fr; }
+    .fila--invertida .principal { order: 2; }
+  }
+</style>

@@ -1,12 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Mapa from '../components/Mapa.astro';
 import { contacto } from '../data/sitio';
 ---
 
 <Base titulo="Contacto" descripcion="Teléfonos y dirección de la fábrica de Frontera Living en San Francisco, Córdoba.">
-  <EncabezadoPagina antetitulo="Contacto" titulo="Hablemos" />
-  <section class="seccion" style="padding-block-start: 0">
+  <EncabezadoPagina antetitulo="Contacto" titulo="Hablemos" bajada="Llamanos o vení a la fábrica, en el parque industrial de San Francisco, Córdoba.">
+    <div class="botones">
+      <a class="boton boton--rojo" href={contacto.telefonos[0].href}>Llamar al {contacto.telefonos[0].texto}</a>
+    </div>
+  </EncabezadoPagina>
+
+  <section class="seccion seccion--gris" aria-label="Datos de contacto">
     <div class="contenedor datos">
       <div class="dato">
         <h2>Teléfonos</h2>
@@ -19,15 +25,21 @@ import { contacto } from '../data/sitio';
       </div>
       <div class="dato">
         <h2>Trabajá con nosotros</h2>
+        <p>Cargá tu currículum en nuestro sistema de búsquedas.</p>
         <p><a class="boton" href={contacto.rrhh}>Cargar mi CV</a></p>
       </div>
     </div>
+  </section>
+
+  <section aria-labelledby="t-mapa">
+    <h2 id="t-mapa" class="visualmente-oculto">Cómo llegar a la fábrica</h2>
+    <Mapa variante="ancho" />
   </section>
 </Base>
 
 <style>
   .datos { display: grid; gap: var(--calle); }
-  .dato { display: grid; gap: 0.75rem; align-content: start; padding: 1.75rem 1.5rem; background: var(--gris-claro); }
+  .dato { display: grid; gap: 0.75rem; align-content: start; padding: 1.75rem 1.5rem; background: var(--blanco); }
   .dato h2 { font-size: var(--t-chico); letter-spacing: 0.14em; }
   .dato ul { list-style: none; padding: 0; }
   .grande { display: inline-block; padding-block: 0.3rem; font-size: 1.25rem; font-weight: 600; text-decoration: none; }

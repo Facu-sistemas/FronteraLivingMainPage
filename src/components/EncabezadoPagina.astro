@@ -1,22 +1,69 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import isologoSvg from '../assets/marca/isologo.svg?raw';
+// La grilla tiene que llenar el recuadro (recortándose), no quedar chiquita al medio
+const isologo = isologoSvg.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+
 interface Props {
   antetitulo: string;
   titulo: string;
   bajada?: string;
+  /** Foto opcional a la derecha. Sin foto se ve la grilla del isologo. */
+  foto?: ImageMetadata;
+  fotoAlt?: string;
+  /** cubrir = foto ambientada; contener = producto recortado sobre gris */
+  ajuste?: 'cubrir' | 'contener';
 }
-const { antetitulo, titulo, bajada } = Astro.props;
+const { antetitulo, titulo, bajada, foto, fotoAlt = '', ajuste = 'contener' } = Astro.props;
 ---
 
 <section class="encabezado">
-  <div class="contenedor pila" style="--espacio: 1.25rem">
-    <p class="antetitulo">{antetitulo}</p>
-    <h1>{titulo}</h1>
-    {bajada && <p class="bajada">{bajada}</p>}
-    <slot />
+  <div class="contenedor grilla">
+    <div class="texto pila" style="--espacio: 1.25rem">
+      <p class="antetitulo">{antetitulo}</p>
+      <h1>{titulo}</h1>
+      {bajada && <p class="bajada">{bajada}</p>}
+      <slot />
+    </div>
+    <div class:list={['visual', `visual--${foto ? ajuste : 'grilla'}`]}>
+      <div class="motivo" aria-hidden="true" set:html={isologo} />
+      {foto && (
+        <Image src={foto} alt={fotoAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 64rem) 50vw, 100vw" fetchpriority="high" loading="eager" />
+      )}
+    </div>
   </div>
 </section>
 
 <style>
-  .encabezado { padding-block: clamp(3rem, 2rem + 5vw, 7rem) clamp(2rem, 1.5rem + 3vw, 4rem); }
+  .encabezado { padding-block: clamp(2rem, 1rem + 4vw, 5rem) clamp(3rem, 2rem + 4vw, 6rem); overflow: clip; }
+  .grilla { display: grid; gap: 2rem; align-items: center; }
   .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); color: var(--texto-suave); }
+
+  .visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    background: var(--gris-claro);
+    overflow: hidden;
+  }
+  /* La grilla del isologo ampliada: bloques grises con las calles blancas del logo */
+  .motivo { position: absolute; inset: -10%; color: #E2E2E2; }
+  .motivo :global(svg) { inline-size: 100%; block-size: 100%; }
+  .motivo :global(path) { fill: currentColor; }
+  /* Sin foto: un único bloque en rojo, como en el logo */
+  .visual--grilla .motivo :global(path:nth-of-type(1)) { fill: var(--rojo); }
+  .visual--grilla { aspect-ratio: 16 / 9; background: var(--blanco); }
+  .visual--grilla .motivo { inset: 0; color: var(--gris-claro); }
+
+  .visual > :global(img) { position: relative; }
+  .visual--contener > :global(img) { inline-size: 88%; block-size: auto; }
+  .visual--cubrir .motivo { display: none; }
+  .visual--cubrir > :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+  @media (min-width: 64rem) {
+    .grilla { grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .visual, .visual--grilla { aspect-ratio: 5 / 4; }
+  }
 </style>

@@ -16,6 +16,9 @@ export const contacto = {
   direccion: 'Marcos Nicolini 1435, Parque Industrial',
   ciudad: 'San Francisco, Córdoba',
   mapa: 'https://www.google.com/maps/search/?api=1&query=Frontera+Living+San+Francisco+C%C3%B3rdoba',
+  comoLlegar: 'https://www.google.com/maps/dir/?api=1&destination=-31.4371009,-62.1258093',
+  /** Ubicación de la planta (del link de Google Maps de la web actual). */
+  coordenadas: [-31.4371009, -62.1258093] as [number, number],
   telefonos: [
     { texto: '(3564) 445900', href: 'tel:+543564445900' },
     { texto: '(3564) 445955', href: 'tel:+543564445955' },

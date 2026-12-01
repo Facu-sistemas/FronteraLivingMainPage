@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import TarjetaProducto from '../components/TarjetaProducto.astro';
+import Mapa from '../components/Mapa.astro';
 import { numeros } from '../data/sitio';
 import isologo from '../assets/marca/isologo.svg?raw';
 import portada from '../assets/productos/onix/onix-2cpos-amarillo.webp';
@@ -95,6 +96,12 @@ const destacados = (await getCollection('productos', (p) => p.data.destacado)).s
       <p>Vendemos a través de mueblerías y distribuidores de todo el país. Encontrá el más cercano.</p>
       <a class="boton boton--rojo" href="/donde-comprar/">Buscar puntos de venta</a>
     </div>
+  </section>
+
+  <!-- La fábrica en el mapa -->
+  <section aria-labelledby="t-mapa">
+    <h2 id="t-mapa" class="visualmente-oculto">Dónde está la fábrica</h2>
+    <Mapa variante="ancho" />
   </section>
 
   <!-- 8. Distribuidores -->
