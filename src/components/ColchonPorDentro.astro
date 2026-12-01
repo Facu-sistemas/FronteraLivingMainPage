@@ -1,0 +1,254 @@
+---
+/**
+ * "El colchón por dentro": las capas del colchón se separan con el scroll y se
+ * explica cada una. Las capas y medidas salen del modelo 3D de la fábrica
+ * (COLCHONES RENDERS.glb, "Ensam. DIAMANTE Alto 280"): 80 × 190 × 28 cm, doble faz.
+ *
+ * Sin JS o con "reducir movimiento" se ve el despiece quieto con todas las capas
+ * explicadas en una lista. GSAP solo se carga si va a animar.
+ */
+
+// ---- Geometría isométrica ----------------------------------------------------
+// Las capas finas (tela, friselina: ~1 mm) se dibujan más gruesas para que se vean;
+// el texto siempre dice la medida real.
+type Capa = { id: string; real: string; alto: number; arriba: string; lado: string; frente: string };
+const capas: Capa[] = [
+  { id: 'tela-inf', real: 'Tela de punto', alto: 1.6, arriba: '#FFFFFF', lado: '#F0F0F1', frente: '#E2E2E4' },
+  { id: 'mat-inf', real: 'Espuma matelaseada', alto: 4, arriba: '#F7F5EF', lado: '#E6E2D8', frente: '#D8D3C6' },
+  { id: 'fri-inf', real: 'Friselina', alto: 1.4, arriba: '#BDC0C3', lado: '#A6A9AD', frente: '#94979C' },
+  { id: 'nucleo', real: 'Núcleo de espuma', alto: 22, arriba: '#E4E5E7', lado: '#CDCFD2', frente: '#B9BCC0' },
+  { id: 'fri-sup', real: 'Friselina', alto: 1.4, arriba: '#BDC0C3', lado: '#A6A9AD', frente: '#94979C' },
+  { id: 'mat-sup', real: 'Espuma matelaseada', alto: 4, arriba: '#F7F5EF', lado: '#E6E2D8', frente: '#D8D3C6' },
+  { id: 'tela-sup', real: 'Tela de punto', alto: 1.6, arriba: '#FFFFFF', lado: '#F0F0F1', frente: '#E2E2E4' },
+];
+
+const L = 150; // largo (proporción de un colchón visto en perspectiva)
+const D = 78; // ancho
+const c = Math.cos(Math.PI / 6);
+const iso = (x: number, y: number, z: number) => [(x - y) * c, (x + y) * 0.5 - z] as const;
+const pts = (lista: (readonly [number, number])[]) => lista.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ');
+
+let z = 0;
+const losas = capas.map((capa) => {
+  const z0 = z;
+  const z1 = z + capa.alto;
+  z = z1;
+  return {
+    ...capa,
+    arribaPts: pts([iso(0, 0, z1), iso(L, 0, z1), iso(L, D, z1), iso(0, D, z1)]),
+    ladoPts: pts([iso(L, 0, z1), iso(L, D, z1), iso(L, D, z0), iso(L, 0, z0)]),
+    frentePts: pts([iso(0, D, z1), iso(L, D, z1), iso(L, D, z0), iso(0, D, z0)]),
+  };
+});
+const altoTotal = z;
+
+// Banda lateral (tela + poliéster + friselina) con aireadores: aparece al final, con el colchón cerrado
+const bandaLado = pts([iso(L, 0, altoTotal), iso(L, D, altoTotal), iso(L, D, 0), iso(L, 0, 0)]);
+const bandaFrente = pts([iso(0, D, altoTotal), iso(L, D, altoTotal), iso(L, D, 0), iso(0, D, 0)]);
+const aireadores = [0.3, 0.7].map((t) => iso(L, D * t, altoTotal / 2));
+const costuras = [3, altoTotal - 3].map((h) => [iso(0, D, h), iso(L, D, h), iso(L, 0, h)] as const);
+
+// Separación en el despiece: el núcleo queda quieto, las capas se alejan hacia arriba y abajo
+const SEP = 17;
+const desplazamientos: Record<string, number> = {
+  'tela-inf': 3 * SEP, 'mat-inf': 2 * SEP, 'fri-inf': SEP, nucleo: 0,
+  'fri-sup': -SEP, 'mat-sup': -2 * SEP, 'tela-sup': -3 * SEP,
+};
+
+const margen = 6;
+const minX = iso(0, D, 0)[0] - margen;
+const maxX = iso(L, 0, 0)[0] + margen;
+const minY = iso(0, 0, altoTotal)[1] - 3 * SEP - margen;
+const maxY = iso(L, D, 0)[1] + 3 * SEP + margen;
+const viewBox = `${minX.toFixed(1)} ${minY.toFixed(1)} ${(maxX - minX).toFixed(1)} ${(maxY - minY).toFixed(1)}`;
+
+// ---- Pasos del recorrido ------------------------------------------------------
+const pasos = [
+  { id: 'intro', capas: [] as string[], titulo: 'Siete capas y una banda', medida: '28 cm de alto', texto: 'Así está armado por dentro un colchón de espuma doble faz de 80 × 190 cm, según el modelo de la fábrica.' },
+  { id: 'tela', capas: ['tela-sup', 'tela-inf'], titulo: 'Tela de punto', medida: 'Arriba y abajo', texto: 'Es la cara del colchón. Va de los dos lados, así se puede usar de una cara o de la otra.' },
+  { id: 'matelaseado', capas: ['mat-sup', 'mat-inf'], titulo: 'Espuma matelaseada', medida: '2 capas de 1 cm por lado', texto: 'Dos capas de espuma acolchadas junto con la tela.' },
+  { id: 'friselina', capas: ['fri-sup', 'fri-inf'], titulo: 'Friselina', medida: 'Una lámina por lado', texto: 'Separa el acolchado del núcleo.' },
+  { id: 'nucleo', capas: ['nucleo'], titulo: 'Núcleo de espuma', medida: '24 cm', texto: 'El bloque central del colchón.' },
+  { id: 'banda', capas: [] as string[], titulo: 'La banda', medida: 'Tela, poliéster y friselina', texto: 'Cierra el colchón por los costados y lleva aireadores para que circule el aire.' },
+];
+---
+
+<section class="colchon" data-colchon aria-labelledby="t-colchon">
+  <div class="contenedor marco">
+    <div class="cabeza">
+      <p class="antetitulo">Descanso · Natural Soft</p>
+      <h2 id="t-colchon">El colchón por dentro</h2>
+    </div>
+
+    <figure class="visual" aria-hidden="true">
+      <svg viewBox={viewBox} role="presentation">
+        <g class="banda-sombra">
+          <ellipse cx={iso(L / 2, D / 2, 0)[0]} cy={iso(L / 2, D / 2, 0)[1] + 3 * SEP + 2} rx={(L + D) * c * 0.5} ry="7" fill="rgb(0 0 0 / 0.06)" />
+        </g>
+        {losas.map((l) => (
+          <g class="capa" data-capa={l.id} style={`--dy: ${desplazamientos[l.id]}px`}>
+            <polygon class="cara" points={l.frentePts} fill={l.frente} />
+            <polygon class="cara" points={l.ladoPts} fill={l.lado} />
+            <polygon class="cara" points={l.arribaPts} fill={l.arriba} />
+            <polygon class="contorno" points={l.arribaPts} />
+          </g>
+        ))}
+        <g class="banda" data-banda>
+          <polygon points={bandaFrente} fill="#DEDFE1" />
+          <polygon points={bandaLado} fill="#ECECED" />
+          {costuras.map((linea) => (
+            <polyline points={pts([...linea])} fill="none" stroke="#B9BCC0" stroke-width="0.8" stroke-dasharray="2.5 2" />
+          ))}
+          {aireadores.map(([ax, ay]) => (
+            <g transform={`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`}>
+              <ellipse rx="3.4" ry="4.2" fill="#4A4A4E" transform="skewY(-30)" />
+              <ellipse rx="1.6" ry="2.1" fill="#9A9DA1" transform="skewY(-30)" />
+            </g>
+          ))}
+        </g>
+      </svg>
+    </figure>
+
+    <ol class="pasos" data-pasos>
+      {pasos.map((p, i) => (
+        <li class="paso" data-paso={p.id} data-capas={p.capas.join(' ')}>
+          <span class="paso-num">{String(i).padStart(2, '0')}</span>
+          <h3>{p.titulo}</h3>
+          <p class="paso-medida">{p.medida}</p>
+          <p>{p.texto}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const seccion = document.querySelector<HTMLElement>('[data-colchon]');
+  const quiereMovimiento = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  if (seccion && quiereMovimiento) {
+    const iniciar = async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+      gsap.registerPlugin(ScrollTrigger);
+
+      const capas = [...seccion.querySelectorAll<SVGGElement>('[data-capa]')];
+      const pasos = [...seccion.querySelectorAll<HTMLElement>('[data-paso]')];
+      const banda = seccion.querySelector<SVGGElement>('[data-banda]')!;
+
+      // Recién ahora (con GSAP cargado) se pasa al modo animado: si algo falla antes,
+      // queda el despiece quieto con la lista completa.
+      seccion.classList.add('colchon--animado');
+
+      const mm = gsap.matchMedia();
+      mm.add({ chico: '(max-width: 63.99rem)', grande: '(min-width: 64rem)' }, (ctx) => {
+        const { chico } = ctx.conditions as { chico: boolean };
+        const dy = (g: SVGGElement) => parseFloat(getComputedStyle(g).getPropertyValue('--dy')) || 0;
+
+        // Estado inicial: colchón cerrado, primer paso a la vista
+        gsap.set(capas, { y: 0, opacity: 1 });
+        gsap.set(banda, { opacity: 0 });
+        gsap.set(pasos, { autoAlpha: 0, y: 16 });
+        gsap.set(pasos[0], { autoAlpha: 1, y: 0 });
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'power3.out', duration: 1 },
+          scrollTrigger: {
+            trigger: seccion,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * (chico ? 3.2 : 4)}`,
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        // 1. Las capas se separan
+        tl.to(capas, { y: (_i, g) => dy(g), duration: 1.4, stagger: 0.04 });
+
+        // 2. Una capa (o par de capas) por paso
+        pasos.forEach((paso, i) => {
+          if (i === 0) return;
+          const ids = (paso.dataset.capas || '').split(' ').filter(Boolean);
+          const etiqueta = `paso${i}`;
+          tl.add(etiqueta, '+=0.3');
+          tl.to(pasos[i - 1], { autoAlpha: 0, y: -16, duration: 0.5 }, etiqueta);
+          tl.to(paso, { autoAlpha: 1, y: 0, duration: 0.6 }, `${etiqueta}+=0.25`);
+
+          if (paso.dataset.paso === 'banda') {
+            // El colchón se vuelve a cerrar y aparece la banda
+            tl.set(capas, { attr: { 'data-activa': '0' } }, etiqueta);
+            tl.to(capas, { y: 0, opacity: 1, duration: 1.2, ease: 'power2.inOut' }, etiqueta);
+            tl.to(banda, { opacity: 1, duration: 0.6 }, `${etiqueta}+=0.8`);
+          } else {
+            capas.forEach((g) => {
+              const activa = ids.includes(g.dataset.capa!);
+              tl.to(g, { opacity: activa ? 1 : 0.18, duration: 0.5 }, etiqueta);
+              tl.set(g, { attr: { 'data-activa': activa ? '1' : '0' } }, etiqueta);
+            });
+          }
+        });
+        tl.to({}, { duration: 0.6 }); // respiro al final antes de soltar el pin
+      });
+    };
+
+    // Cargar GSAP recién cuando la sección se acerca
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          obs.disconnect();
+          iniciar().catch(() => seccion.classList.remove('colchon--animado'));
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    obs.observe(seccion);
+  }
+</script>
+
+<style>
+  .colchon {
+    background: var(--gris-claro);
+    padding-block: var(--seccion);
+    overflow: clip;
+  }
+  .marco { display: grid; gap: 2rem; }
+  .visual { margin: 0; }
+  .visual svg { inline-size: 100%; block-size: auto; overflow: visible; }
+
+  /* Sin animación: despiece fijo (las capas ya separadas) y banda oculta */
+  .colchon:not(.colchon--animado) .capa { transform: translateY(var(--dy)); }
+  .banda { opacity: 0; }
+  .cara { stroke: rgb(74 74 78 / 0.28); stroke-width: 0.5; stroke-linejoin: round; }
+  .contorno { fill: none; stroke: transparent; stroke-width: 1.6; stroke-linejoin: round; transition: stroke 0.2s; }
+  .capa[data-activa='1'] .contorno { stroke: var(--rojo); }
+
+  .pasos { list-style: none; padding: 0; display: grid; gap: 1.75rem; }
+  .paso { display: grid; gap: 0.35rem; }
+  .paso-num { font-size: var(--t-chico); font-weight: 800; color: var(--rojo); letter-spacing: 0.1em; }
+  .paso h3 { font-size: var(--t-h3); }
+  .paso-medida { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  @media (min-width: 64rem) {
+    .marco { grid-template-columns: 1.35fr 1fr; align-items: center; column-gap: 4rem; }
+    .cabeza { grid-column: 1 / -1; }
+  }
+
+  /* ---- Modo animado (GSAP cargado). Los estados los maneja GSAP. ---- */
+  .colchon--animado { padding-block: 0; }
+  .colchon--animado .marco {
+    min-block-size: 100svh;
+    align-content: center;
+    /* arriba: lugar para la cabecera fija; abajo: para la barra de Dónde comprar del celular */
+    padding-block: clamp(4.5rem, 4rem + 3vh, 6rem) calc(var(--barra-inferior) + 1.5rem);
+    gap: 1rem;
+  }
+  .colchon--animado .visual svg { max-block-size: 40svh; margin-inline: auto; }
+  .colchon--animado .pasos { display: grid; grid-template-areas: 'paso'; min-block-size: 11rem; }
+  .colchon--animado .paso { grid-area: paso; align-content: start; }
+
+  @media (min-width: 64rem) {
+    .colchon--animado .visual svg { max-block-size: 62svh; }
+    .colchon--animado .pasos { align-self: center; }
+  }
+</style>
