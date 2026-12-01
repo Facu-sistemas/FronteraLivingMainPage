@@ -20,6 +20,10 @@ npm run preview  # sirve dist/ para revisarlo
 - `src/styles/global.css`: colores, tipografía y componentes base (mobile first).
 - `public/.htaccess`: HTTPS, 404, caché y redirecciones 301 de las URLs del sitio viejo.
 
+## Trabajá con nosotros
+
+El formulario de `/trabaja-con-nosotros/` manda los datos al tablero interno (`POST /api/postulaciones`, repo Dashboards) y RRHH los ve en RRHH > Postulaciones. La URL del tablero va en `PUBLIC_TABLERO_URL` (ver `.env.example`) y se fija al compilar. El CV se sube directo a Supabase Storage con un link firmado de un solo uso.
+
 ## Publicar
 
 `npm run build` y subir el **contenido** de `dist/` (incluido `.htaccess`) a la carpeta del dominio en cPanel:

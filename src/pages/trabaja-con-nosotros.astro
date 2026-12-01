@@ -1,0 +1,300 @@
+---
+import Base from '../layouts/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { contacto } from '../data/sitio';
+
+// Las postulaciones las recibe el tablero interno (POST /api/postulaciones) y RRHH las ve en RRHH > Postulaciones.
+// La URL del tablero se configura al compilar: PUBLIC_TABLERO_URL en .env (ver README).
+const tablero = (import.meta.env.PUBLIC_TABLERO_URL ?? '').replace(/\/$/, '');
+const endpoint = tablero ? `${tablero}/api/postulaciones` : '';
+
+// Mismas áreas que el sistema viejo de rrhh.fronteraliving.com (y que la pestaña del tablero).
+const areas = ['Tapicería', 'Carpintería', 'Corte y costura', 'Mantenimiento', 'Diseño', 'Calidad', 'Administración', 'Otros'];
+---
+
+<Base titulo="Trabajá con nosotros" descripcion="Sumate a Frontera Living. Mandanos tus datos y tu CV para trabajar en nuestra fábrica de San Francisco, Córdoba.">
+  <EncabezadoPagina
+    antetitulo="Trabajá con nosotros"
+    titulo="Sumate a la fábrica"
+    bajada="Fabricamos sillones y colchones en San Francisco, Córdoba. Si te interesa trabajar con nosotros, dejanos tus datos y tu CV: los recibe directamente Recursos Humanos."
+  >
+    <div class="botones"><a class="boton boton--rojo" href="#formulario">Cargar mis datos</a></div>
+  </EncabezadoPagina>
+
+  <section class="seccion seccion--gris" aria-labelledby="t-areas">
+    <div class="contenedor">
+      <h2 id="t-areas" class="encabezado-seccion">Áreas de la fábrica</h2>
+      <ul class="areas">
+        {areas.filter((a) => a !== 'Otros').map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="formulario" class="seccion" aria-labelledby="t-form">
+    <div class="contenedor columnas">
+      <div class="pila lateral">
+        <p class="antetitulo">Postulación</p>
+        <h2 id="t-form">Tus datos</h2>
+        <p>Se manda una sola vez y no hace falta crear una cuenta. El CV es opcional: si no tenés, contanos tu experiencia en el campo de texto.</p>
+        <p class="chico">Tus datos los usa solo Recursos Humanos de Frontera Living para procesos de selección. Podés pedir que los borremos cuando quieras llamando al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+      </div>
+
+      <div>
+        <noscript>
+          <p class="aviso">Para mandar el formulario necesitás tener JavaScript activado. Si no, llamanos al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+        </noscript>
+        {!endpoint && <p class="aviso">El formulario todavía no está conectado. Mientras tanto, llamanos al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>}
+
+        <!-- Se muestra recién con JS: sin JS no puede enviarse (y nunca debe irse como GET con datos en la URL) -->
+        <form class="form" data-postulacion data-endpoint={endpoint} novalidate aria-labelledby="t-form" hidden>
+          <div class="resumen-errores" data-resumen tabindex="-1" role="alert" hidden></div>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="nombre">Nombre <span aria-hidden="true">*</span></label>
+              <input id="nombre" name="nombre" autocomplete="given-name" required minlength="2" maxlength="80" aria-describedby="nombre-error" />
+              <p class="error" id="nombre-error" data-error-de="nombre"></p>
+            </div>
+            <div class="campo">
+              <label for="apellido">Apellido <span aria-hidden="true">*</span></label>
+              <input id="apellido" name="apellido" autocomplete="family-name" required minlength="2" maxlength="80" aria-describedby="apellido-error" />
+              <p class="error" id="apellido-error" data-error-de="apellido"></p>
+            </div>
+          </div>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="telefono">Teléfono o WhatsApp <span aria-hidden="true">*</span></label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required minlength="7" maxlength="40" aria-describedby="telefono-ayuda telefono-error" />
+              <p class="ayuda" id="telefono-ayuda">Con característica, por ejemplo 3564 445900.</p>
+              <p class="error" id="telefono-error" data-error-de="telefono"></p>
+            </div>
+            <div class="campo">
+              <label for="email">Email <span class="opcional">(opcional)</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" aria-describedby="email-error" />
+              <p class="error" id="email-error" data-error-de="email"></p>
+            </div>
+          </div>
+
+          <div class="fila-2">
+            <div class="campo">
+              <label for="localidad">Ciudad donde vivís <span aria-hidden="true">*</span></label>
+              <input id="localidad" name="localidad" autocomplete="address-level2" required minlength="2" maxlength="120" aria-describedby="localidad-error" />
+              <p class="error" id="localidad-error" data-error-de="localidad"></p>
+            </div>
+            <div class="campo">
+              <label for="area">Área que te interesa <span aria-hidden="true">*</span></label>
+              <select id="area" name="area" required aria-describedby="area-error">
+                <option value="">Elegí un área</option>
+                {areas.map((a) => <option value={a}>{a}</option>)}
+              </select>
+              <p class="error" id="area-error" data-error-de="area"></p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="experiencia">Tu experiencia <span class="opcional">(opcional)</span></label>
+            <textarea id="experiencia" name="experiencia" rows="4" maxlength="2000" aria-describedby="experiencia-ayuda"></textarea>
+            <p class="ayuda" id="experiencia-ayuda">Dónde trabajaste, qué sabés hacer, desde cuándo podés empezar.</p>
+          </div>
+
+          <div class="campo">
+            <label for="cv">CV <span class="opcional">(opcional)</span></label>
+            <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="cv-ayuda cv-error" />
+            <p class="ayuda" id="cv-ayuda">PDF, Word o una foto (JPG o PNG), hasta 5 MB.</p>
+            <p class="error" id="cv-error" data-error-de="cv"></p>
+          </div>
+
+          <!-- Trampa para bots: invisible para personas y lectores de pantalla -->
+          <div class="trampa" aria-hidden="true">
+            <label for="sitio_web">No completar</label>
+            <input id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="campo campo--check">
+            <input id="consentimiento" name="consentimiento" type="checkbox" value="si" required aria-describedby="consentimiento-error" />
+            <label for="consentimiento">Autorizo a Frontera Living a guardar mis datos para procesos de selección (Ley 25.326). <span aria-hidden="true">*</span></label>
+            <p class="error" id="consentimiento-error" data-error-de="consentimiento"></p>
+          </div>
+
+          <p class="chico"><span aria-hidden="true">*</span> Obligatorio</p>
+          <button class="boton boton--rojo enviar" type="submit" data-enviar>Enviar postulación</button>
+          <p class="estado" data-estado role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="gracias" data-gracias tabindex="-1" hidden>
+          <p class="antetitulo">Listo</p>
+          <h3>¡Gracias! Recibimos tu postulación.</h3>
+          <p>Recursos Humanos la va a revisar. Si tu perfil coincide con una búsqueda, te contactamos al teléfono que dejaste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-postulacion]');
+  const endpoint = form?.dataset.endpoint ?? '';
+
+  if (form && endpoint) {
+    form.hidden = false;
+    const resumen = form.querySelector<HTMLElement>('[data-resumen]')!;
+    const estado = form.querySelector<HTMLElement>('[data-estado]')!;
+    const enviar = form.querySelector<HTMLButtonElement>('[data-enviar]')!;
+    const gracias = document.querySelector<HTMLElement>('[data-gracias]')!;
+    const cargado = Date.now();
+
+    const control = (nombre: string) => form.elements.namedItem(nombre) as HTMLInputElement | null;
+    const mostrarError = (nombre: string, mensaje: string) => {
+      const p = form.querySelector<HTMLElement>(`[data-error-de="${nombre}"]`);
+      if (p) p.textContent = mensaje;
+      control(nombre)?.setAttribute('aria-invalid', mensaje ? 'true' : 'false');
+    };
+    const limpiarErrores = () => {
+      form.querySelectorAll<HTMLElement>('[data-error-de]').forEach((p) => (p.textContent = ''));
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      resumen.hidden = true;
+      resumen.textContent = '';
+    };
+    // Mientras se corrige un campo, su error se borra (no se valida tecla por tecla)
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.name && el.getAttribute('aria-invalid') === 'true') mostrarError(el.name, '');
+    });
+
+    const mensajeNativo = (el: HTMLInputElement | HTMLSelectElement): string => {
+      if (el.validity.valueMissing) {
+        if (el.name === 'consentimiento') return 'Necesitamos tu autorización para guardar tus datos.';
+        if (el.name === 'area') return 'Elegí un área.';
+        return 'Completá este campo.';
+      }
+      if (el.validity.typeMismatch) return 'El email no parece válido.';
+      if (el.validity.tooShort) return 'Es demasiado corto.';
+      return '';
+    };
+
+    const fallar = (errores: Record<string, string>) => {
+      const campos = Object.keys(errores).filter((k) => k !== 'general');
+      campos.forEach((k) => mostrarError(k, errores[k]));
+      const textos = Object.values(errores);
+      resumen.textContent = textos.length === 1 ? textos[0] : `Revisá ${textos.length} campos marcados.`;
+      resumen.hidden = false;
+      const primero = campos.length ? control(campos[0]) : null;
+      (primero ?? resumen).focus();
+      estado.textContent = '';
+      enviar.disabled = false;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      limpiarErrores();
+
+      // Validación del navegador primero (la del servidor es la que manda)
+      const errores: Record<string, string> = {};
+      for (const el of Array.from(form.elements) as (HTMLInputElement | HTMLSelectElement)[]) {
+        if (!el.name || el.name === 'sitio_web' || el.name === 'cv' || !('validity' in el)) continue;
+        const m = mensajeNativo(el);
+        if (m) errores[el.name] = m;
+      }
+      const archivo = (control('cv')?.files ?? [])[0];
+      if (archivo && archivo.size > 5 * 1024 * 1024) errores.cv = 'El CV pesa más de 5 MB.';
+      if (Object.keys(errores).length) return fallar(errores);
+
+      enviar.disabled = true; // evita doble envío
+      const llamar = async (cuerpo: Record<string, unknown>) => {
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+        return (await res.json().catch(() => ({ ok: false, errores: { general: 'No pudimos conectarnos. Probá de nuevo.' } }))) as {
+          ok: boolean;
+          errores?: Record<string, string>;
+          cvPath?: string;
+          subirUrl?: string;
+        };
+      };
+
+      try {
+        let cvPath: string | undefined;
+        if (archivo) {
+          estado.textContent = 'Subiendo el CV…';
+          const prep = await llamar({ accion: 'subir-cv', nombre: archivo.name, tamano: archivo.size });
+          if (!prep.ok || !prep.subirUrl) return fallar(prep.errores ?? { cv: 'No pudimos subir el CV.' });
+          const subida = await fetch(prep.subirUrl, { method: 'PUT', headers: { 'Content-Type': archivo.type || 'application/octet-stream', 'x-upsert': 'false' }, body: archivo });
+          if (!subida.ok) return fallar({ cv: 'No pudimos subir el CV. Probá con otro archivo o mandá el formulario sin CV.' });
+          cvPath = prep.cvPath;
+        }
+
+        estado.textContent = 'Enviando…';
+        const datos = Object.fromEntries(Array.from(new FormData(form).entries()).filter(([k, v]) => k !== 'cv' && typeof v === 'string'));
+        const r = await llamar({ accion: 'enviar', ...datos, t: String(cargado), cvPath, cvNombre: archivo?.name });
+        if (!r.ok) return fallar(r.errores ?? { general: 'No se pudo enviar.' });
+
+        form.hidden = true;
+        gracias.hidden = false;
+        gracias.focus();
+      } catch {
+        fallar({ general: 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.' });
+      }
+    });
+  }
+</script>
+
+<style>
+  .areas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--calle); }
+  .areas li { padding: 1.5rem 1.25rem; background: var(--blanco); font-weight: 800; text-transform: uppercase; }
+  @media (min-width: 64rem) { .areas { grid-template-columns: repeat(4, 1fr); } }
+
+  .columnas { display: grid; gap: 2.5rem; }
+  .chico { font-size: var(--t-chico); color: var(--texto-suave); }
+  @media (min-width: 64rem) {
+    .columnas { grid-template-columns: 1fr 1.6fr; gap: 5rem; align-items: start; }
+    .lateral { position: sticky; inset-block-start: 6rem; }
+  }
+
+  .form { display: grid; gap: 1.5rem; }
+  .fila-2 { display: grid; gap: 1.5rem; }
+  @media (min-width: 40rem) { .fila-2 { grid-template-columns: 1fr 1fr; } }
+  .campo { display: grid; gap: 0.35rem; align-content: start; }
+  .campo label { font-weight: 600; font-size: 0.95rem; }
+  .opcional { font-weight: 400; color: var(--texto-suave); }
+  .ayuda { font-size: var(--t-chico); color: var(--texto-suave); }
+  .error { font-size: var(--t-chico); font-weight: 600; color: #B3261E; }
+  .error:empty { display: none; }
+  .error:not(:empty)::before { content: '⚠ '; }
+
+  input:not([type='checkbox'], [type='file']), select, textarea {
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding: 0.75rem 0.9rem;
+    font-size: max(1rem, 1em);
+    border: 1.5px solid #767676;
+    border-radius: 0;
+    background: var(--blanco);
+  }
+  textarea { resize: vertical; min-block-size: 7rem; }
+  input[type='file'] { font-size: var(--t-chico); padding-block: 0.5rem; }
+  input[type='file']::file-selector-button {
+    margin-inline-end: 1rem;
+    padding: 0.7rem 1rem;
+    border: 2px solid var(--texto);
+    background: var(--blanco);
+    font: inherit;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  [aria-invalid='true'], :user-invalid { border-color: #B3261E !important; }
+
+  .campo--check { grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: start; }
+  .campo--check input { inline-size: 1.4rem; block-size: 1.4rem; margin-block-start: 0.15rem; accent-color: var(--rojo); }
+  .campo--check label { font-weight: 400; }
+  .campo--check .error { grid-column: 2; }
+
+  .trampa { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .enviar { justify-self: start; }
+  .enviar:disabled { opacity: 0.6; cursor: progress; }
+  .estado { font-size: var(--t-chico); color: var(--texto-suave); min-block-size: 1.2em; }
+  .resumen-errores { border-inline-start: 4px solid #B3261E; background: #FCEEEE; padding: 1rem 1.25rem; font-weight: 600; }
+
+  .gracias { display: grid; gap: 1rem; padding: 2rem 1.5rem; background: var(--gris-claro); border-inline-start: 4px solid var(--rojo); }
+  .gracias h3 { font-size: var(--t-h3); }
+</style>

@@ -25,7 +25,7 @@ export const contacto = {
     { texto: '(3564) 445888', href: 'tel:+543564445888' },
   ],
   rotativas: { texto: '(3564) 431130', href: 'tel:+543564431130' },
-  rrhh: 'https://rrhh.fronteraliving.com/',
+  rrhh: '/trabaja-con-nosotros/',
 } as const;
 
 export const numeros = [
