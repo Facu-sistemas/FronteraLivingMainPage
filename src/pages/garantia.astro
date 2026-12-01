@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { contacto } from '../data/sitio';
+---
+
+<Base titulo="Garantía" descripcion="Garantía de los sillones Frontera Living y colchones Natural Soft, y cómo hacer un reclamo.">
+  <EncabezadoPagina antetitulo="Garantía" titulo="Garantía y reclamos" bajada="Cada línea tiene su garantía. Si tenés un problema con tu producto, te ayudamos.">
+    <p class="aviso">Estamos cargando los textos de garantía por línea. Para un reclamo, llamanos al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+  </EncabezadoPagina>
+</Base>

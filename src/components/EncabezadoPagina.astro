@@ -1,0 +1,22 @@
+---
+interface Props {
+  antetitulo: string;
+  titulo: string;
+  bajada?: string;
+}
+const { antetitulo, titulo, bajada } = Astro.props;
+---
+
+<section class="encabezado">
+  <div class="contenedor pila" style="--espacio: 1.25rem">
+    <p class="antetitulo">{antetitulo}</p>
+    <h1>{titulo}</h1>
+    {bajada && <p class="bajada">{bajada}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .encabezado { padding-block: clamp(3rem, 2rem + 5vw, 7rem) clamp(2rem, 1.5rem + 3vw, 4rem); }
+  .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); color: var(--texto-suave); }
+</style>

@@ -1,0 +1,203 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TarjetaProducto from '../components/TarjetaProducto.astro';
+import { numeros } from '../data/sitio';
+import isologo from '../assets/marca/isologo.svg?raw';
+import portada from '../assets/productos/onix/onix-2cpos-amarillo.webp';
+import fotoLiving from '../assets/productos/marea/marea-rinconero-chaise.webp';
+import fotoDescanso from '../assets/productos/comfy/comfy-vertical.webp';
+
+const destacados = (await getCollection('productos', (p) => p.data.destacado)).sort(
+  (a, b) => a.data.seccion.localeCompare(b.data.seccion) * -1 || a.data.orden - b.data.orden,
+);
+---
+
+<Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
+  <!-- 2. Portada -->
+  <section class="portada" aria-labelledby="t-portada">
+    <div class="contenedor portada-grilla">
+      <div class="portada-texto pila" style="--espacio: 1.5rem">
+        <p class="antetitulo">Fábrica de living y descanso</p>
+        <h1 id="t-portada" class="titulo-hero">Hacemos el lugar donde descansás</h1>
+        <p class="bajada">Más de 45 años fabricando sillones en San Francisco, Córdoba. Desde 2010, también colchones Natural Soft.</p>
+        <div class="botones">
+          <a class="boton boton--rojo" href="/living/">Ver living</a>
+          <a class="boton" href="/descanso/">Ver colchones</a>
+        </div>
+      </div>
+      <div class="portada-foto">
+        <div class="marco-grilla" aria-hidden="true" set:html={isologo} />
+        <Image src={portada} alt="Sofá Onix de 2 cuerpos tapizado en amarillo" widths={[480, 720, 1080, 1440]} sizes="(min-width: 64rem) 55vw, 100vw" fetchpriority="high" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Dos mundos -->
+  <section class="mundos" aria-label="Living y Descanso">
+    <a class="mundo" href="/living/">
+      <div class="bloque-foto mundo-foto"><Image src={fotoLiving} alt="" widths={[480, 800, 1200]} sizes="(min-width: 48rem) 50vw, 100vw" loading="lazy" /></div>
+      <div class="mundo-texto">
+        <p class="antetitulo">Living</p>
+        <h2>Sillones para la casa de todos los días</h2>
+        <span class="mundo-ir">Línea Moderna y Clásica →</span>
+      </div>
+    </a>
+    <a class="mundo mundo--oscuro" href="/descanso/">
+      <div class="bloque-foto bloque-foto--cubrir mundo-foto"><Image src={fotoDescanso} alt="" widths={[480, 800, 1200]} sizes="(min-width: 48rem) 50vw, 100vw" loading="lazy" /></div>
+      <div class="mundo-texto">
+        <p class="antetitulo">Descanso · Natural Soft</p>
+        <h2>Colchones y sommiers</h2>
+        <span class="mundo-ir">Espuma, Soft, Spring y EPS →</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- 5. La fábrica en números -->
+  <section class="seccion seccion--oscura" aria-labelledby="t-fabrica">
+    <div class="contenedor">
+      <div class="encabezado-seccion">
+        <p class="antetitulo">Nuestra fábrica</p>
+        <h2 id="t-fabrica">Todo pasa en el parque industrial de San Francisco</h2>
+      </div>
+      <dl class="numeros">
+        {numeros.map((n) => (
+          <div class="numero">
+            <dt>{n.etiqueta}</dt>
+            <dd>{n.valor}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="fabrica-texto">Centros de mecanizado para el corte de tela y madera, y producción propia del poliéster que va adentro de cada sillón y colchón.</p>
+      <a class="boton boton--claro" href="/fabrica/">Conocé la fábrica</a>
+    </div>
+  </section>
+
+  <!-- 6. Productos destacados: se deslizan con el dedo -->
+  <section class="seccion" aria-labelledby="t-destacados">
+    <div class="contenedor">
+      <div class="encabezado-seccion">
+        <p class="antetitulo">Destacados</p>
+        <h2 id="t-destacados">Lo que estamos fabricando</h2>
+      </div>
+    </div>
+    <ul class="carril" role="list">
+      {destacados.map((producto) => <li><TarjetaProducto producto={producto} /></li>)}
+    </ul>
+  </section>
+
+  <!-- 7. Dónde comprar -->
+  <section class="seccion seccion--gris" aria-labelledby="t-donde">
+    <div class="contenedor pila" style="--espacio: 1.5rem">
+      <p class="antetitulo">Dónde comprar</p>
+      <h2 id="t-donde">¿En qué ciudad estás?</h2>
+      <p>Vendemos a través de mueblerías y distribuidores de todo el país. Encontrá el más cercano.</p>
+      <a class="boton boton--rojo" href="/donde-comprar/">Buscar puntos de venta</a>
+    </div>
+  </section>
+
+  <!-- 8. Distribuidores -->
+  <section class="distribuidores" aria-labelledby="t-distribuidores">
+    <div class="contenedor pila" style="--espacio: 1.5rem">
+      <p class="antetitulo">Distribuidores</p>
+      <h2 id="t-distribuidores">¿Tenés una mueblería? Trabajemos juntos</h2>
+      <a class="boton boton--claro" href="/distribuidores/">Quiero ser distribuidor</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Portada */
+  .portada { padding-block: clamp(2rem, 1rem + 4vw, 5rem) var(--seccion); overflow: clip; }
+  .portada-grilla { display: grid; gap: 2.5rem; }
+  .titulo-hero { font-size: var(--t-hero); line-height: 0.95; }
+  .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); }
+  .portada-foto {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    background: var(--gris-claro);
+    overflow: hidden;
+  }
+  .portada-foto > :global(img) { position: relative; inline-size: 92%; block-size: auto; }
+  /* La grilla del isologo, ampliada y casi invisible, hace de marco de la foto */
+  .marco-grilla {
+    position: absolute;
+    inset: -8%;
+    color: #E3E3E3;
+  }
+  .marco-grilla :global(svg) { inline-size: 100%; block-size: 100%; }
+  .marco-grilla :global(path) { fill: currentColor; }
+
+  @media (min-width: 64rem) {
+    .portada-grilla { grid-template-columns: 1fr 1.15fr; align-items: center; gap: 4rem; }
+    .portada-foto { aspect-ratio: 1; }
+  }
+
+  /* Dos mundos */
+  .mundos { display: grid; gap: var(--calle); }
+  .mundo { position: relative; display: grid; text-decoration: none; background: var(--gris-claro); overflow: hidden; }
+  .mundo:hover { color: inherit; }
+  .mundo-foto { aspect-ratio: 4 / 3; padding: 6%; background: transparent; }
+  .mundo--oscuro .mundo-foto { padding: 0; }
+  .mundo-texto { display: grid; gap: 0.75rem; padding: 1.75rem var(--margen) 2.5rem; }
+  .mundo--oscuro { background: var(--gris-oscuro); color: var(--blanco); }
+  .mundo--oscuro:hover { color: var(--blanco); }
+  .mundo-ir { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; }
+  .mundo-ir { color: var(--rojo); }
+  .mundo--oscuro .mundo-ir { color: var(--blanco); }
+
+  @media (min-width: 48rem) {
+    .mundos { grid-template-columns: 1fr 1fr; }
+    .mundo { grid-template-rows: auto 1fr; }
+  }
+  @media (min-width: 64rem) and (hover: hover) {
+    .mundos { grid-template-columns: var(--izq, 1fr) var(--der, 1fr); transition: grid-template-columns 0.6s var(--curva); }
+    .mundos:has(.mundo:first-child:hover) { --izq: 1.3fr; }
+    .mundos:has(.mundo:last-child:hover) { --der: 1.3fr; }
+  }
+
+  /* Números */
+  .numeros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--calle);
+    margin-block-end: 2.5rem;
+  }
+  .numero {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.25rem;
+    padding: 1.25rem 1rem;
+    background: color-mix(in srgb, var(--blanco) 6%, transparent);
+  }
+  .numero dd { font-size: clamp(2rem, 1.4rem + 3vw, 4.5rem); font-weight: 800; line-height: 1; }
+  .numero dt { font-size: var(--t-chico); }
+  .fabrica-texto { margin-block-end: 2rem; }
+  @media (min-width: 64rem) { .numeros { grid-template-columns: repeat(4, 1fr); } }
+
+  /* Carril de destacados: se desliza con el dedo, sin secuestrar el scroll */
+  .carril {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 22rem);
+    gap: var(--calle);
+    list-style: none;
+    padding: 0 var(--margen) 1rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    scroll-padding-inline: var(--margen);
+    scrollbar-width: thin;
+  }
+  .carril li { scroll-snap-align: start; }
+  @media (min-width: 90rem) {
+    .carril { padding-inline: calc((100% - var(--ancho-max)) / 2); }
+  }
+
+  /* Distribuidores */
+  .distribuidores { background: var(--rojo); color: var(--blanco); padding-block: var(--seccion); }
+  .distribuidores .antetitulo::before { background: var(--blanco); }
+</style>

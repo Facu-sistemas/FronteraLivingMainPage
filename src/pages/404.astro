@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+---
+
+<Base titulo="Página no encontrada" descripcion="La página que buscás no existe o cambió de lugar.">
+  <EncabezadoPagina antetitulo="Error 404" titulo="Esta página no existe" bajada="Puede que haya cambiado de lugar con el sitio nuevo.">
+    <div class="botones">
+      <a class="boton boton--rojo" href="/">Ir al inicio</a>
+      <a class="boton" href="/living/">Ver living</a>
+    </div>
+  </EncabezadoPagina>
+</Base>

@@ -1,0 +1,66 @@
+---
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-800.css';
+import '../styles/global.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import BarraInferior from '../components/BarraInferior.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** Oculta la barra fija de "Dónde comprar" (por ejemplo, en la propia página de Dónde comprar). */
+  sinBarra?: boolean;
+}
+
+const { titulo, descripcion, sinBarra = false } = Astro.props;
+const tituloCompleto = titulo === 'Inicio' ? 'Frontera Living — Fabricamos living y descanso' : `${titulo} | Frontera Living`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#4A4A4E" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Frontera Living" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <!-- Mientras está en revisión, que Google no indexe prueba.fronteraliving.com -->
+    <meta name="robots" content="noindex, nofollow" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Cabecera />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+    {!sinBarra && <BarraInferior />}
+  </body>
+</html>
+
+<style>
+  .saltar {
+    position: fixed;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--gris-oscuro);
+    color: var(--blanco);
+    font-weight: 600;
+    translate: 0 -200%;
+  }
+  .saltar:focus-visible { translate: 0 0; }
+</style>

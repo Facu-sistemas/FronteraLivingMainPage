@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { contacto } from '../data/sitio';
+---
+
+<Base titulo="Distribuidores" descripcion="Sumate a la red de mueblerías y distribuidores de Frontera Living y Natural Soft.">
+  <EncabezadoPagina antetitulo="Distribuidores" titulo="Quiero ser distribuidor" bajada="Si tenés una mueblería o distribuís muebles y colchones, trabajemos juntos.">
+    <p class="aviso">El formulario para sumarse a la red está en preparación. Por ahora, comunicate con el área comercial al <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+  </EncabezadoPagina>
+</Base>

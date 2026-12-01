@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FichaProducto from '../../components/FichaProducto.astro';
+
+export async function getStaticPaths() {
+  const productos = await getCollection('productos', (p) => p.data.seccion === 'living');
+  return productos.map((producto) => ({ params: { slug: producto.id }, props: { producto } }));
+}
+
+const { producto } = Astro.props as { producto: CollectionEntry<'productos'> };
+---
+
+<Base titulo={producto.data.nombre} descripcion={`${producto.data.nombre}: ${producto.data.resumen}`}>
+  <FichaProducto producto={producto} />
+</Base>

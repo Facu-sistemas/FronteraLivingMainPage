@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { contacto } from '../data/sitio';
+---
+
+<Base titulo="Dónde comprar" descripcion="Encontrá la mueblería o distribuidor de Frontera Living y Natural Soft más cerca tuyo." sinBarra>
+  <EncabezadoPagina antetitulo="Dónde comprar" titulo="¿En qué ciudad estás?" bajada="Vendemos a través de mueblerías y distribuidores de todo el país.">
+    <p class="aviso">Estamos cargando el listado de puntos de venta. Mientras tanto, llamanos y te decimos cuál te queda más cerca: <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>.</p>
+  </EncabezadoPagina>
+</Base>

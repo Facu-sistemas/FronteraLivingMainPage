@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import TarjetaProducto from '../../components/TarjetaProducto.astro';
+import { lineasDescanso } from '../../data/sitio';
+import ambiente from '../../assets/productos/comfy/comfy-ambiente.webp';
+
+const descanso = (await getCollection('productos', (p) => p.data.seccion === 'descanso')).sort((a, b) => a.data.orden - b.data.orden);
+const lineas = Object.entries(lineasDescanso).map(([clave, l]) => ({
+  clave,
+  ...l,
+  productos: descanso.filter((p) => p.data.linea === clave),
+}));
+---
+
+<Base titulo="Descanso — Natural Soft" descripcion="Colchones y sommiers Natural Soft, fabricados por Frontera Living desde 2010. Líneas Espuma, Soft, Spring y EPS.">
+  <EncabezadoPagina antetitulo="Descanso · Natural Soft" titulo="Colchones Natural Soft" bajada="Desde 2010 fabricamos colchones y sommiers con la marca Natural Soft. Cada línea tiene su color para reconocerla en la ficha y en la mueblería." />
+
+  <div class="contenedor">
+    <div class="bloque-foto bloque-foto--cubrir foto">
+      <Image src={ambiente} alt="Colchón Comfy de Natural Soft en un dormitorio" widths={[480, 800, 1200, 1800]} sizes="100vw" fetchpriority="high" loading="eager" />
+    </div>
+  </div>
+
+  {lineas.map((linea) => (
+    <section class="seccion linea" aria-labelledby={`t-${linea.clave}`} style={`--color-linea: ${linea.color}`}>
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <span class="chip-linea">Línea</span>
+          <h2 id={`t-${linea.clave}`}>{linea.nombre}</h2>
+        </div>
+        {linea.productos.length > 0 ? (
+          <div class="grilla-productos">{linea.productos.map((producto) => <TarjetaProducto producto={producto} />)}</div>
+        ) : (
+          <p class="vacio">Estamos cargando los modelos de esta línea.</p>
+        )}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .foto { aspect-ratio: 4 / 5; }
+  @media (min-width: 48rem) { .foto { aspect-ratio: 21 / 9; } }
+  .linea { padding-block-end: 0; border-block-start: 4px solid var(--color-linea); margin-block-start: var(--seccion); padding-block-start: 2rem; }
+  .linea:last-of-type { padding-block-end: var(--seccion); }
+  .vacio { color: var(--texto-suave); }
+</style>

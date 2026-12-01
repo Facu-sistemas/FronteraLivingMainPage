@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { numeros } from '../data/sitio';
+---
+
+<Base titulo="Nuestra fábrica" descripcion="Más de 45 años fabricando living. Planta de 27.300 m² en el parque industrial de San Francisco, Córdoba.">
+  <EncabezadoPagina antetitulo="Nuestra fábrica" titulo="Fabricamos y comercializamos" bajada="Hace más de 45 años que fabricamos juegos de living de alta calidad, y desde 2010 también colchones y sommiers Natural Soft." />
+
+  <section class="seccion seccion--oscura" aria-label="La planta en números">
+    <div class="contenedor">
+      <dl class="numeros">
+        {numeros.map((n) => (<div><dd>{n.valor}</dd><dt>{n.etiqueta}</dt></div>))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-planta">
+    <div class="contenedor columnas">
+      <div class="pila">
+        <h2 id="t-planta">La planta</h2>
+        <p>Estamos en el parque industrial de San Francisco, Córdoba, en un predio de 27.300 m² con más de 8.000 m² cubiertos. Tenemos centros de mecanizado para el corte de tela y madera, y producimos nuestro propio poliéster, el principal insumo de cada producto.</p>
+      </div>
+      <div class="pila">
+        <h2>Misión</h2>
+        <p>Crear bienestar y espacios confortables a través de una organización sin desperdicios, con productos de diseño y calidad pensados para el usuario.</p>
+        <h2>Visión</h2>
+        <p>Estar en cada hogar del país, ser líderes nacionales por calidad e innovación y ser reconocidos por nuestra trayectoria y diseño.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--gris" aria-labelledby="t-valores">
+    <div class="contenedor">
+      <h2 id="t-valores" class="encabezado-seccion">Valores</h2>
+      <ul class="valores">
+        {['Compromiso', 'Confianza', 'Responsabilidad', 'Respeto', 'Honestidad', 'Humildad'].map((v) => <li>{v}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--calle); }
+  .numeros div { display: grid; gap: 0.25rem; }
+  .numeros dd { font-size: clamp(2.2rem, 1.4rem + 3vw, 4.5rem); font-weight: 800; line-height: 1; }
+  .numeros dt { font-size: var(--t-chico); }
+  .columnas { display: grid; gap: 3rem; }
+  .columnas h2 { font-size: var(--t-h3); }
+  .valores { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--calle); }
+  .valores li { padding: 1.5rem 1.25rem; background: var(--blanco); font-weight: 800; text-transform: uppercase; }
+  @media (min-width: 64rem) {
+    .numeros { grid-template-columns: repeat(4, 1fr); }
+    .columnas { grid-template-columns: 1fr 1fr; gap: 4rem; }
+  }
+</style>

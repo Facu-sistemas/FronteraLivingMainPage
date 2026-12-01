@@ -1,0 +1,43 @@
+// Datos generales del sitio. Fuente: Guia-Web-FronteraLiving.md y Manual de Marca 2025.
+// Los datos de contacto salen de la web actual: confirmar antes de publicar en producción.
+
+export const navegacion = [
+  { href: '/living/', texto: 'Living' },
+  { href: '/descanso/', texto: 'Descanso' },
+  { href: '/hoteleria/', texto: 'Hotelería' },
+  { href: '/fabrica/', texto: 'Nuestra fábrica' },
+  { href: '/donde-comprar/', texto: 'Dónde comprar' },
+  { href: '/distribuidores/', texto: 'Distribuidores' },
+  { href: '/garantia/', texto: 'Garantía' },
+  { href: '/contacto/', texto: 'Contacto' },
+] as const;
+
+export const contacto = {
+  direccion: 'Marcos Nicolini 1435, Parque Industrial',
+  ciudad: 'San Francisco, Córdoba',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=Frontera+Living+San+Francisco+C%C3%B3rdoba',
+  telefonos: [
+    { texto: '(3564) 445900', href: 'tel:+543564445900' },
+    { texto: '(3564) 445955', href: 'tel:+543564445955' },
+    { texto: '(3564) 445888', href: 'tel:+543564445888' },
+  ],
+  rotativas: { texto: '(3564) 431130', href: 'tel:+543564431130' },
+  rrhh: 'https://rrhh.fronteraliving.com/',
+} as const;
+
+export const numeros = [
+  { valor: '45+', etiqueta: 'años fabricando living' },
+  { valor: '27.300', etiqueta: 'm² de predio industrial' },
+  { valor: '8.000', etiqueta: 'm² cubiertos' },
+  { valor: 'Propio', etiqueta: 'poliéster, nuestro principal insumo' },
+] as const;
+
+/** Colores por línea de colchones (manual, pág. 15). Solo para identificar la línea. */
+export const lineasDescanso = {
+  espuma: { nombre: 'Espuma', color: '#CFC468' },
+  soft: { nombre: 'Soft', color: '#65C2CA' },
+  spring: { nombre: 'Spring', color: '#B51D21' },
+  eps: { nombre: 'EPS', color: '#D86925' },
+} as const;
+
+export type LineaDescanso = keyof typeof lineasDescanso;

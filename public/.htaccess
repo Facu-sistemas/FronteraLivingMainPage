@@ -1,0 +1,37 @@
+# Frontera Living — sitio estático generado con Astro.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Siempre HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # URLs del sitio viejo (PHP) → equivalentes nuevos, para no perder lo indexado.
+  RewriteRule ^contenidos/empresa.*$ /fabrica/ [NC,R=301,L]
+  RewriteRule ^contenidos/linea-hotelera.*$ /hoteleria/ [NC,R=301,L]
+  RewriteRule ^productos/linea-moderna.*$ /living/ [NC,R=301,L]
+  RewriteRule ^productos/linea-clasica.*$ /living/ [NC,R=301,L]
+  RewriteRule ^productos/division-colchones.*$ /descanso/ [NC,R=301,L]
+  RewriteRule ^novedades.*$ / [NC,R=301,L]
+  RewriteRule ^simulador.*$ /living/ [NC,R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Archivos con hash en el nombre (_astro/): se pueden cachear un año
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>

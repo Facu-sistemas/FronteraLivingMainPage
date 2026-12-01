@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { lineasDescanso, type LineaDescanso } from '../data/sitio';
+
+interface Props {
+  producto: CollectionEntry<'productos'>;
+}
+const { producto } = Astro.props;
+const d = producto.data;
+const href = `/${d.seccion}/${producto.id}/`;
+const lineaDescanso = d.seccion === 'descanso' ? lineasDescanso[d.linea as LineaDescanso] : undefined;
+const etiquetaLinea = lineaDescanso ? `Línea ${lineaDescanso.nombre}` : d.linea === 'moderna' ? 'Línea Moderna' : 'Línea Clásica';
+---
+
+<a class="tarjeta" href={href}>
+  <div class="bloque-foto">
+    <Image src={d.portada} alt={d.portadaAlt} widths={[400, 640, 960]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 90vw" loading="lazy" />
+  </div>
+  <div class="pila" style="--espacio: 0.35rem">
+    <span class="chip-linea" style={lineaDescanso ? `--color-linea: ${lineaDescanso.color}` : '--color-linea: var(--gris-oscuro)'}>{etiquetaLinea}</span>
+    <h3>{d.nombre}</h3>
+    <p>{d.tipo}</p>
+  </div>
+</a>

@@ -1,0 +1,30 @@
+---
+import { contacto } from '../data/sitio';
+---
+
+<!-- Barra fija al alcance del pulgar, solo en celular -->
+<div class="barra" role="region" aria-label="Accesos rápidos">
+  <a class="boton boton--rojo" href="/donde-comprar/">Dónde comprar</a>
+  <a class="boton llamar" href={contacto.telefonos[0].href}>Llamar</a>
+</div>
+
+<style>
+  :global(body:has(.barra)) { --barra-inferior: calc(4.5rem + env(safe-area-inset-bottom)); }
+  .barra {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 15;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    padding: 0.75rem var(--margen) calc(0.75rem + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--blanco) 94%, transparent);
+    border-block-start: 1px solid var(--gris-claro);
+  }
+  .llamar { background: var(--blanco); }
+  @media (min-width: 64rem) {
+    :global(body:has(.barra)) { --barra-inferior: 0px; }
+    .barra { display: none; }
+  }
+</style>

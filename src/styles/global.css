@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Frontera Living — estilos base. Mobile first: todo arranca pensado para
+   360–390 px y se agranda con min-width. Colores y tipografía del manual 2025.
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, componentes, utilidades;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: none; text-size-adjust: none; }
+  img, picture, svg, video { display: block; max-inline-size: 100%; block-size: auto; }
+  input, button, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+}
+
+@layer tokens {
+  :root {
+    /* Colores institucionales */
+    --rojo: #E73638;          /* confirmado por diseño (el manual dice #EB3135) */
+    --rojo-oscuro: #C8282A;   /* hover de botones */
+    --gris-oscuro: #4A4A4E;
+    --gris-medio: #BDC0C3;    /* bordes y bloques: NO para texto sobre blanco */
+    --gris-claro: #EDEDED;
+    --blanco: #FFFFFF;
+
+    --texto: var(--gris-oscuro);
+    --texto-suave: #66666B;   /* AA sobre blanco y sobre #EDEDED */
+    --fondo: var(--blanco);
+
+    /* Tipografía */
+    --fuente: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    --t-hero: clamp(3.2rem, 1.8rem + 6vw, 8rem);
+    --t-h1: clamp(2.4rem, 1.6rem + 3.5vw, 5rem);
+    --t-h2: clamp(1.9rem, 1.4rem + 2.2vw, 3.6rem);
+    --t-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+    --t-cuerpo: 1rem;
+    --t-chico: 0.875rem;
+
+    /* Espacios */
+    --margen: clamp(1.25rem, 0.8rem + 2.5vw, 3rem);
+    --seccion: clamp(4rem, 3rem + 5vw, 9rem);
+    --calle: clamp(6px, 0.3rem + 0.4vw, 12px); /* ancho de las "calles" blancas de la grilla */
+    --ancho-max: 90rem;
+
+    /* Movimiento */
+    --curva: cubic-bezier(0.22, 1, 0.36, 1); /* ≈ expo.out */
+    --rapido: 0.25s;
+
+    --barra-inferior: 0px;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--fuente);
+    color: var(--texto);
+    background: var(--fondo);
+    line-height: 1.6;
+    font-size-adjust: from-font;
+    scroll-padding-block-start: 5rem;
+    interpolate-size: allow-keywords;
+  }
+  body {
+    min-block-size: 100svh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    padding-block-end: var(--barra-inferior);
+  }
+  main { flex: 1; }
+
+  h1, h2, h3, h4 {
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    font-size-adjust: cap-height from-font;
+  }
+  h1 { font-size: var(--t-h1); }
+  h2 { font-size: var(--t-h2); }
+  h3 { font-size: var(--t-h3); line-height: 1.15; }
+  p { text-wrap: pretty; max-inline-size: 62ch; overflow-wrap: break-word; }
+  strong { font-weight: 600; }
+
+  a { color: inherit; text-underline-offset: 0.2em; }
+  a:hover { color: var(--rojo); }
+
+  :focus-visible {
+    outline: 3px solid var(--rojo);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection { background: var(--rojo); color: var(--blanco); }
+}
+
+@layer layout {
+  .contenedor {
+    inline-size: min(100% - 2 * var(--margen), var(--ancho-max));
+    margin-inline: auto;
+  }
+  .seccion { padding-block: var(--seccion); }
+  .seccion--gris { background: var(--gris-claro); }
+  .seccion--oscura { background: var(--gris-oscuro); color: var(--blanco); }
+  .seccion--oscura a:hover { color: var(--blanco); }
+
+  .pila > * + * { margin-block-start: var(--espacio, 1rem); }
+
+  .encabezado-seccion { display: grid; gap: 1rem; margin-block-end: clamp(2rem, 1.5rem + 2vw, 4rem); }
+}
+
+@layer componentes {
+  /* Etiqueta chica sobre los títulos */
+  .antetitulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: var(--t-chico);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .antetitulo::before {
+    content: '';
+    inline-size: 0.75em;
+    block-size: 0.75em;
+    background: var(--rojo);
+  }
+
+  /* Botones: mínimo 44 px de alto (pulgar) */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-block-size: 3rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 2px solid var(--texto);
+    background: transparent;
+    color: var(--texto);
+    transition: background-color var(--rapido), color var(--rapido), border-color var(--rapido);
+  }
+  .boton:hover { background: var(--texto); color: var(--blanco); }
+  .boton--rojo { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); }
+  .boton--rojo:hover { background: var(--rojo-oscuro); border-color: var(--rojo-oscuro); color: var(--blanco); }
+  .boton--claro { border-color: var(--blanco); color: var(--blanco); }
+  .boton--claro:hover { background: var(--blanco); color: var(--gris-oscuro); }
+
+  .botones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  /* Bloque con forma de la grilla: foto separada por "calles" blancas */
+  .bloque-foto {
+    background: var(--gris-claro);
+    overflow: hidden;
+  }
+  .bloque-foto img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .bloque-foto--cubrir img { object-fit: cover; }
+
+  /* Tarjeta de producto */
+  .tarjeta {
+    display: grid;
+    gap: 1rem;
+    text-decoration: none;
+    container-type: inline-size;
+  }
+  .tarjeta .bloque-foto { aspect-ratio: 4 / 3; padding: 8%; transition: background-color var(--rapido); }
+  .tarjeta:hover .bloque-foto { background: #E4E4E4; }
+  .tarjeta:hover { color: inherit; }
+  .tarjeta h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .tarjeta h3::after { content: '→'; color: var(--rojo); transition: translate var(--rapido) var(--curva); }
+  .tarjeta:hover h3::after { translate: 0.3rem 0; }
+  .tarjeta p { color: var(--texto-suave); font-size: var(--t-chico); }
+
+  .grilla-productos {
+    display: grid;
+    gap: 2.5rem var(--calle);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+
+  /* Chip de línea de colchón: el color solo identifica la línea */
+  .chip-linea {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: var(--t-chico);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .chip-linea::before {
+    content: '';
+    inline-size: 0.9em;
+    block-size: 0.9em;
+    background: var(--color-linea, var(--gris-medio));
+  }
+
+  .aviso {
+    border-inline-start: 4px solid var(--rojo);
+    background: var(--gris-claro);
+    padding: 1rem 1.25rem;
+    font-size: var(--t-chico);
+  }
+}
+
+@layer utilidades {
+  .visualmente-oculto {
+    position: absolute !important;
+    inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .texto-rojo { color: var(--rojo); }
+}
+
+/* Transiciones entre páginas (mejora progresiva; sin JS) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 0.25s ease-in both salir; }
+  ::view-transition-new(root) { animation: 0.45s var(--curva) both entrar; }
+  @keyframes salir { to { opacity: 0; } }
+  @keyframes entrar { from { opacity: 0; translate: 0 12px; } }
+}
