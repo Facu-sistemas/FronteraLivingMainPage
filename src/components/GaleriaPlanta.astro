@@ -22,8 +22,10 @@ const epigrafes: Record<string, string> = {
   'control-maquina': 'Control de máquina',
   'corte-tela-2': 'Corte de tela',
 };
-// Orden pensado para contar el proceso: corte → costura → tapicería → colchones → armado
-const orden = ['corte-cnc', 'costura-tela', 'tapiceria', 'colchon-cosido', 'corte-tela', 'armado-estructura', 'colchon-armado', 'engrampado'];
+// Orden pensado para contar el proceso: corte → costura → tapicería → colchones → armado.
+// Son 7 a propósito: en escritorio llenan justo el mosaico de 4 × 3 (ver grid-template-areas abajo).
+// Las piezas anchas (1.ª, 2.ª y 7.ª) llevan las capturas de 1350 px; las simples, las más chicas o verticales.
+const orden = ['corte-cnc', 'costura-tela', 'tapiceria', 'corte-tela', 'armado-estructura', 'colchon-armado', 'colchon-cosido'];
 
 const fotos = Object.entries(archivos)
   .map(([ruta, mod]) => {
@@ -44,7 +46,7 @@ const fotos = Object.entries(archivos)
     {fotos.map((f, i) => (
       <li>
         <figure>
-          <Image src={f.src} alt={f.texto} widths={[480, 800, 1200]} sizes={i === 0 ? '(min-width: 64rem) 50vw, 85vw' : '(min-width: 64rem) 25vw, 70vw'} loading="lazy" />
+          <Image src={f.src} alt={f.texto} widths={[480, 800, 1100, 1350]} quality={88} sizes={[0, 1, 6].includes(i) ? '(min-width: 64rem) 50vw, 85vw' : '(min-width: 64rem) 25vw, 85vw'} loading="lazy" />
           <figcaption>{f.texto}</figcaption>
         </figure>
       </li>
@@ -92,18 +94,27 @@ const fotos = Object.entries(archivos)
   /* Escritorio: mosaico con "calles" blancas, como la grilla del logo */
   @media (min-width: 64rem) {
     .carril {
-      grid-auto-flow: row dense;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: 15rem;
+      grid-template-rows: repeat(3, 15rem);
+      /* Todas las piezas apaisadas o casi cuadradas: las fotos son cuadros de video (16:9)
+         y una pieza alta las recortaría a un tercio. */
+      grid-template-areas:
+        'a a b b'
+        'a a c d'
+        'e f g g';
       overflow: visible;
       padding: 0;
       inline-size: min(100% - 2 * var(--margen), var(--ancho-max));
       margin-inline: auto;
     }
     figure { aspect-ratio: auto; }
-    .carril li:nth-child(1) { grid-column: span 2; grid-row: span 2; }
-    .carril li:nth-child(4) { grid-row: span 2; }
-    .carril li:nth-child(6) { grid-column: span 2; }
+    .carril li:nth-child(1) { grid-area: a; }
+    .carril li:nth-child(2) { grid-area: b; }
+    .carril li:nth-child(3) { grid-area: c; }
+    .carril li:nth-child(4) { grid-area: d; }
+    .carril li:nth-child(5) { grid-area: e; }
+    .carril li:nth-child(6) { grid-area: f; }
+    .carril li:nth-child(7) { grid-area: g; }
     li:hover figure :global(img) { scale: 1.04; }
   }
 </style>
