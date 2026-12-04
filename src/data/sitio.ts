@@ -1,15 +1,15 @@
 // Datos generales del sitio. Fuente: Guia-Web-FronteraLiving.md y Manual de Marca 2025.
 // Los datos de contacto salen de la web actual: confirmar antes de publicar en producción.
 
+// El Inicio es la fábrica (decisión 04/12: "Nuestra fábrica" pasa a ser la página principal).
+// Dónde comprar y Distribuidores se sacaron; las URLs viejas redirigen a Contacto (.htaccess).
 export const navegacion = [
   { href: '/living/', texto: 'Living' },
   { href: '/descanso/', texto: 'Descanso' },
   { href: '/hoteleria/', texto: 'Hotelería' },
-  { href: '/fabrica/', texto: 'Nuestra fábrica' },
-  { href: '/donde-comprar/', texto: 'Dónde comprar' },
-  { href: '/distribuidores/', texto: 'Distribuidores' },
-  { href: '/garantia/', texto: 'Garantía' },
+  { href: '/novedades/', texto: 'Novedades' },
   { href: '/contacto/', texto: 'Contacto' },
+  { href: '/garantia/', texto: 'Garantía' },
 ] as const;
 
 export const contacto = {

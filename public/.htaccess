@@ -11,13 +11,17 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # URLs del sitio viejo (PHP) → equivalentes nuevos, para no perder lo indexado.
-  RewriteRule ^contenidos/empresa.*$ /fabrica/ [NC,R=301,L]
+  RewriteRule ^contenidos/empresa.*$ /#nosotros [NC,NE,R=301,L]
   RewriteRule ^contenidos/linea-hotelera.*$ /hoteleria/ [NC,R=301,L]
   RewriteRule ^productos/linea-moderna.*$ /living/ [NC,R=301,L]
   RewriteRule ^productos/linea-clasica.*$ /living/ [NC,R=301,L]
   RewriteRule ^productos/division-colchones.*$ /descanso/ [NC,R=301,L]
-  RewriteRule ^novedades.*$ / [NC,R=301,L]
   RewriteRule ^simulador.*$ /living/ [NC,R=301,L]
+
+  # Páginas del sitio nuevo que se sacaron (04/12/2026): "Nuestra fábrica" pasó a ser el Inicio;
+  # Dónde comprar y Distribuidores se quitaron por ahora.
+  RewriteRule ^fabrica/?$ / [NC,R=301,L]
+  RewriteRule ^(donde-comprar|distribuidores)/?$ /contacto/ [NC,R=301,L]
 </IfModule>
 
 <IfModule mod_headers.c>

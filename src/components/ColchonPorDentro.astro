@@ -76,8 +76,8 @@ const pasos = [
 <section class="colchon" data-colchon aria-labelledby="t-colchon">
   <div class="contenedor marco">
     <div class="cabeza">
-      <p class="antetitulo">Descanso · Natural Soft</p>
-      <h2 id="t-colchon">El colchón por dentro</h2>
+      <p class="etiqueta">Descanso · Natural Soft</p>
+      <h2 id="t-colchon" class="titulo-editorial">El colchón <em>por dentro.</em></h2>
     </div>
 
     <figure class="visual" aria-hidden="true">
@@ -109,101 +109,82 @@ const pasos = [
       </svg>
     </figure>
 
-    <ol class="pasos" data-pasos>
-      {pasos.map((p, i) => (
-        <li class="paso" data-paso={p.id} data-capas={p.capas.join(' ')}>
-          <span class="paso-num">{String(i).padStart(2, '0')}</span>
-          <h3>{p.titulo}</h3>
-          <p class="paso-medida">{p.medida}</p>
-          <p>{p.texto}</p>
-        </li>
-      ))}
-    </ol>
+    <div class="lado">
+      <!-- Selector de capa: se avanza a elección (botones, flechas o deslizando el dibujo), nunca con el scroll -->
+      <div class="selector" role="group" aria-label="Capas del colchón">
+        {pasos.map((p, i) => (
+          <button type="button" class="chip" data-ir={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {p.titulo}
+          </button>
+        ))}
+      </div>
+
+      <ol class="pasos" data-pasos aria-live="polite">
+        {pasos.map((p, i) => (
+          <li class="paso" data-paso={p.id} data-capas={p.capas.join(' ')}>
+            <span class="paso-num">{String(i).padStart(2, '0')} / {String(pasos.length - 1).padStart(2, '0')}</span>
+            <h3>{p.titulo}</h3>
+            <p class="paso-medida">{p.medida}</p>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="flechas" hidden data-flechas>
+        <button type="button" class="boton" data-anterior aria-label="Capa anterior">←</button>
+        <button type="button" class="boton boton--rojo" data-siguiente>Siguiente capa →</button>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
-  const seccion = document.querySelector<HTMLElement>('[data-colchon]');
-  const quiereMovimiento = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  // Sin JS se ve el despiece quieto con todas las capas explicadas. Con JS pasa a modo interactivo:
+  // una capa por vez, elegida por la persona. Las transiciones son CSS (se apagan con "reducir movimiento").
+  document.querySelectorAll<HTMLElement>('[data-colchon]').forEach((seccion) => {
+    const capas = [...seccion.querySelectorAll<SVGGElement>('[data-capa]')];
+    const pasos = [...seccion.querySelectorAll<HTMLElement>('[data-paso]')];
+    const chips = [...seccion.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+    const anterior = seccion.querySelector<HTMLButtonElement>('[data-anterior]')!;
+    const siguiente = seccion.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+    const ultimo = pasos.length - 1;
+    let actual = 0;
 
-  if (seccion && quiereMovimiento) {
-    const iniciar = async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
-      gsap.registerPlugin(ScrollTrigger);
-
-      const capas = [...seccion.querySelectorAll<SVGGElement>('[data-capa]')];
-      const pasos = [...seccion.querySelectorAll<HTMLElement>('[data-paso]')];
-      const banda = seccion.querySelector<SVGGElement>('[data-banda]')!;
-
-      // Recién ahora (con GSAP cargado) se pasa al modo animado: si algo falla antes,
-      // queda el despiece quieto con la lista completa.
-      seccion.classList.add('colchon--animado');
-
-      const mm = gsap.matchMedia();
-      mm.add({ chico: '(max-width: 63.99rem)', grande: '(min-width: 64rem)' }, (ctx) => {
-        const { chico } = ctx.conditions as { chico: boolean };
-        const dy = (g: SVGGElement) => parseFloat(getComputedStyle(g).getPropertyValue('--dy')) || 0;
-
-        // Estado inicial: colchón cerrado, primer paso a la vista
-        gsap.set(capas, { y: 0, opacity: 1 });
-        gsap.set(banda, { opacity: 0 });
-        gsap.set(pasos, { autoAlpha: 0, y: 16 });
-        gsap.set(pasos[0], { autoAlpha: 1, y: 0 });
-
-        const tl = gsap.timeline({
-          defaults: { ease: 'power3.out', duration: 1 },
-          scrollTrigger: {
-            trigger: seccion,
-            start: 'top top',
-            end: () => `+=${window.innerHeight * (chico ? 3.2 : 4)}`,
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        // 1. Las capas se separan
-        tl.to(capas, { y: (_i, g) => dy(g), duration: 1.4, stagger: 0.04 });
-
-        // 2. Una capa (o par de capas) por paso
-        pasos.forEach((paso, i) => {
-          if (i === 0) return;
-          const ids = (paso.dataset.capas || '').split(' ').filter(Boolean);
-          const etiqueta = `paso${i}`;
-          tl.add(etiqueta, '+=0.3');
-          tl.to(pasos[i - 1], { autoAlpha: 0, y: -16, duration: 0.5 }, etiqueta);
-          tl.to(paso, { autoAlpha: 1, y: 0, duration: 0.6 }, `${etiqueta}+=0.25`);
-
-          if (paso.dataset.paso === 'banda') {
-            // El colchón se vuelve a cerrar y aparece la banda
-            tl.set(capas, { attr: { 'data-activa': '0' } }, etiqueta);
-            tl.to(capas, { y: 0, opacity: 1, duration: 1.2, ease: 'power2.inOut' }, etiqueta);
-            tl.to(banda, { opacity: 1, duration: 0.6 }, `${etiqueta}+=0.8`);
-          } else {
-            capas.forEach((g) => {
-              const activa = ids.includes(g.dataset.capa!);
-              tl.to(g, { opacity: activa ? 1 : 0.18, duration: 0.5 }, etiqueta);
-              tl.set(g, { attr: { 'data-activa': activa ? '1' : '0' } }, etiqueta);
-            });
-          }
-        });
-        tl.to({}, { duration: 0.6 }); // respiro al final antes de soltar el pin
+    const ir = (i: number) => {
+      actual = Math.max(0, Math.min(ultimo, i));
+      const ids = (pasos[actual].dataset.capas || '').split(' ').filter(Boolean);
+      const cerrado = pasos[actual].dataset.paso === 'banda';
+      seccion.toggleAttribute('data-cerrado', cerrado);
+      capas.forEach((g) => {
+        const activa = ids.includes(g.dataset.capa!);
+        g.toggleAttribute('data-activa', activa);
+        g.toggleAttribute('data-tenue', ids.length > 0 && !activa);
       });
+      pasos.forEach((p, k) => (p.hidden = k !== actual));
+      chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === actual)));
+      anterior.disabled = actual === 0;
+      siguiente.textContent = actual === ultimo ? 'Volver a empezar ↺' : 'Siguiente capa →';
     };
 
-    // Cargar GSAP recién cuando la sección se acerca
-    const obs = new IntersectionObserver(
-      (entradas) => {
-        if (entradas.some((e) => e.isIntersecting)) {
-          obs.disconnect();
-          iniciar().catch(() => seccion.classList.remove('colchon--animado'));
-        }
-      },
-      { rootMargin: '600px 0px' },
-    );
-    obs.observe(seccion);
-  }
+    chips.forEach((c) => c.addEventListener('click', () => ir(Number(c.dataset.ir))));
+    anterior.addEventListener('click', () => ir(actual - 1));
+    siguiente.addEventListener('click', () => ir(actual === ultimo ? 0 : actual + 1));
+
+    // Deslizar el dibujo con el dedo (izquierda = siguiente). No bloquea el scroll vertical.
+    const visual = seccion.querySelector<HTMLElement>('.visual')!;
+    let x0: number | null = null;
+    visual.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+    visual.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) ir(actual + (dx < 0 ? 1 : -1));
+    });
+
+    seccion.classList.add('colchon--interactivo');
+    seccion.querySelector<HTMLElement>('[data-flechas]')!.hidden = false;
+    ir(0);
+  });
 </script>
 
 <style>
@@ -213,42 +194,54 @@ const pasos = [
     overflow: clip;
   }
   .marco { display: grid; gap: 2rem; }
-  .visual { margin: 0; }
-  .visual svg { inline-size: 100%; block-size: auto; overflow: visible; }
+  .visual { margin: 0; touch-action: pan-y; }
+  .visual svg { inline-size: 100%; block-size: auto; overflow: visible; max-block-size: 70svh; margin-inline: auto; }
+  .lado { display: grid; gap: 1.5rem; align-content: center; }
 
-  /* Sin animación: despiece fijo (las capas ya separadas) y banda oculta */
-  .colchon:not(.colchon--animado) .capa { transform: translateY(var(--dy)); }
+  /* Despiece: las capas separadas (sin JS siempre; con JS salvo en el paso de la banda) */
+  .capa { transform: translateY(var(--dy)); }
+  .colchon[data-cerrado] .capa { transform: translateY(0); }
+  .capa[data-tenue] { opacity: 0.18; }
   .banda { opacity: 0; }
+  .colchon[data-cerrado] .banda { opacity: 1; }
   .cara { stroke: rgb(74 74 78 / 0.28); stroke-width: 0.5; stroke-linejoin: round; }
-  .contorno { fill: none; stroke: transparent; stroke-width: 1.6; stroke-linejoin: round; transition: stroke 0.2s; }
-  .capa[data-activa='1'] .contorno { stroke: var(--rojo); }
+  .contorno { fill: none; stroke: transparent; stroke-width: 1.6; stroke-linejoin: round; }
+  .capa[data-activa] .contorno { stroke: var(--rojo); }
+  @media (prefers-reduced-motion: no-preference) {
+    .capa { transition: transform 0.8s var(--curva), opacity 0.4s ease; }
+    .banda { transition: opacity 0.5s ease 0.5s; }
+    .contorno { transition: stroke 0.3s; }
+  }
 
   .pasos { list-style: none; padding: 0; display: grid; gap: 1.75rem; }
   .paso { display: grid; gap: 0.35rem; }
+  .paso[hidden] { display: none; }
   .paso-num { font-size: var(--t-chico); font-weight: 800; color: var(--rojo); letter-spacing: 0.1em; }
   .paso h3 { font-size: var(--t-h3); }
   .paso-medida { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; }
 
+  /* El selector y las flechas solo existen en modo interactivo */
+  .selector { display: none; }
+  .colchon--interactivo .selector { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .colchon--interactivo .pasos { min-block-size: 10rem; }
+  .chip {
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.85rem;
+    border: 1.5px solid var(--gris-medio);
+    background: var(--blanco);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--rapido), background-color var(--rapido), color var(--rapido);
+  }
+  .chip:hover { border-color: var(--texto); }
+  .chip[aria-pressed='true'] { background: var(--gris-oscuro); border-color: var(--gris-oscuro); color: var(--blanco); }
+  .flechas { display: flex; gap: 0.5rem; }
+  .flechas .boton:disabled { opacity: 0.35; cursor: default; }
+  .flechas .boton:disabled:hover { background: transparent; color: var(--texto); }
+
   @media (min-width: 64rem) {
     .marco { grid-template-columns: 1.35fr 1fr; align-items: center; column-gap: 4rem; }
     .cabeza { grid-column: 1 / -1; }
-  }
-
-  /* ---- Modo animado (GSAP cargado). Los estados los maneja GSAP. ---- */
-  .colchon--animado { padding-block: 0; }
-  .colchon--animado .marco {
-    min-block-size: 100svh;
-    align-content: center;
-    /* arriba: lugar para la cabecera fija; abajo: para la barra de Dónde comprar del celular */
-    padding-block: clamp(4.5rem, 4rem + 3vh, 6rem) calc(var(--barra-inferior) + 1.5rem);
-    gap: 1rem;
-  }
-  .colchon--animado .visual svg { max-block-size: 40svh; margin-inline: auto; }
-  .colchon--animado .pasos { display: grid; grid-template-areas: 'paso'; min-block-size: 11rem; }
-  .colchon--animado .paso { grid-area: paso; align-content: start; }
-
-  @media (min-width: 64rem) {
-    .colchon--animado .visual svg { max-block-size: 62svh; }
-    .colchon--animado .pasos { align-self: center; }
   }
 </style>

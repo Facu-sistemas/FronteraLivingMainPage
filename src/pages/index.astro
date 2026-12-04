@@ -3,47 +3,76 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import TarjetaProducto from '../components/TarjetaProducto.astro';
-import Mapa from '../components/Mapa.astro';
-import ColchonPorDentro from '../components/ColchonPorDentro.astro';
+import TarjetaNovedad from '../components/TarjetaNovedad.astro';
+import GaleriaPlanta from '../components/GaleriaPlanta.astro';
+import SeccionUbicacion from '../components/SeccionUbicacion.astro';
 import { numeros } from '../data/sitio';
-import isologo from '../assets/marca/isologo.svg?raw';
-import portada from '../assets/productos/onix/onix-2cpos-amarillo.webp';
+import { getNovedades } from '../lib/novedades';
+import aerea from '../assets/fabrica/aerea-frente.webp';
 import fotoLiving from '../assets/productos/marea/marea-rinconero-chaise.webp';
 import fotoDescanso from '../assets/productos/comfy/comfy-vertical.webp';
 
+// El Inicio es la fábrica: lo que antes era "Nuestra fábrica" (historia, números, misión) vive acá.
 const destacados = (await getCollection('productos', (p) => p.data.destacado)).sort(
   (a, b) => a.data.seccion.localeCompare(b.data.seccion) * -1 || a.data.orden - b.data.orden,
 );
+const ultimasNovedades = (await getNovedades()).slice(0, 2);
+const valores = ['Compromiso', 'Confianza', 'Responsabilidad', 'Respeto', 'Honestidad', 'Humildad'];
 ---
 
 <Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
-  <!-- 2. Portada -->
+  <!-- Portada: foto aérea de la planta (idea de la web de los pasantes) -->
   <section class="portada" aria-labelledby="t-portada">
-    <div class="contenedor portada-grilla">
-      <div class="portada-texto pila" style="--espacio: 1.5rem">
-        <p class="antetitulo">Fábrica de living y descanso</p>
-        <h1 id="t-portada" class="titulo-hero">Hacemos el lugar donde descansás</h1>
-        <p class="bajada">Más de 45 años fabricando sillones en San Francisco, Córdoba. Desde 2010, también colchones Natural Soft.</p>
-        <div class="botones">
-          <a class="boton boton--rojo" href="/living/">Ver living</a>
-          <a class="boton" href="/descanso/">Ver colchones</a>
-        </div>
-      </div>
-      <div class="portada-foto">
-        <div class="marco-grilla" aria-hidden="true" set:html={isologo} />
-        <Image src={portada} alt="Sofá Onix de 2 cuerpos tapizado en amarillo" widths={[480, 720, 1080, 1440]} sizes="(min-width: 64rem) 55vw, 100vw" fetchpriority="high" loading="eager" />
+    <Image class="portada-foto" src={aerea} alt="Vista aérea de la planta de Frontera Living en el Parque Industrial de San Francisco, Córdoba" widths={[640, 960, 1440, 1920, 2560]} sizes="100vw" fetchpriority="high" loading="eager" />
+    <div class="contenedor portada-texto pila" style="--espacio: 1.5rem">
+      <p class="etiqueta etiqueta--clara">Fábrica de living y descanso</p>
+      <h1 id="t-portada" class="titulo-hero">Hacemos el lugar donde <em>descansás.</em></h1>
+      <p class="bajada">Más de 45 años fabricando sillones en San Francisco, Córdoba. Desde 2010, también colchones Natural Soft.</p>
+      <div class="botones">
+        <a class="boton boton--rojo" href="/living/">Ver living</a>
+        <a class="boton boton--claro" href="/descanso/">Ver colchones</a>
       </div>
     </div>
   </section>
 
-  <!-- 3. Dos mundos -->
+  <!-- Quiénes somos: juego tipográfico de la web de los pasantes -->
+  <section id="nosotros" class="seccion nosotros" aria-labelledby="t-nosotros">
+    <div class="contenedor nosotros-grilla">
+      <div class="pila" style="--espacio: 1.75rem">
+        <p class="etiqueta">Quiénes somos</p>
+        <h2 id="t-nosotros" class="titulo-editorial">Fabricamos y comercializamos para <em>disfrutar</em> la casa.</h2>
+      </div>
+      <div class="pila nosotros-texto">
+        <p>Hace más de 45 años que fabricamos juegos de living de alta calidad, y desde 2010 también colchones y sommiers con la marca Natural Soft.</p>
+        <p>Todo pasa en nuestra planta del Parque Industrial de San Francisco, Córdoba: un predio de 27.300 m² con más de 8.000 m² cubiertos, centros de mecanizado para el corte de tela y madera y producción propia de poliéster.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- La fábrica en números -->
+  <section class="seccion seccion--oscura numeros-seccion" aria-label="La fábrica en números">
+    <div class="contenedor">
+      <dl class="numeros">
+        {numeros.map((n) => (
+          <div class="numero">
+            <dt>{n.etiqueta}</dt>
+            <dd>{n.valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <GaleriaPlanta />
+
+  <!-- Dos mundos -->
   <section class="mundos" aria-label="Living y Descanso">
     <a class="mundo" href="/living/">
       <div class="bloque-foto mundo-foto"><Image src={fotoLiving} alt="" widths={[480, 800, 1200]} sizes="(min-width: 48rem) 50vw, 100vw" loading="lazy" /></div>
       <div class="mundo-texto">
         <p class="antetitulo">Living</p>
         <h2>Sillones para la casa de todos los días</h2>
-        <span class="mundo-ir">Línea Moderna y Clásica →</span>
+        <span class="mundo-ir">Ver la Línea Moderna →</span>
       </div>
     </a>
     <a class="mundo mundo--oscuro" href="/descanso/">
@@ -56,35 +85,55 @@ const destacados = (await getCollection('productos', (p) => p.data.destacado)).s
     </a>
   </section>
 
-  <!-- 4. El colchón por dentro -->
-  <ColchonPorDentro />
-
-  <!-- 5. La fábrica en números -->
-  <section class="seccion seccion--oscura" aria-labelledby="t-fabrica">
-    <div class="contenedor">
-      <div class="encabezado-seccion">
-        <p class="antetitulo">Nuestra fábrica</p>
-        <h2 id="t-fabrica">Todo pasa en el parque industrial de San Francisco</h2>
-      </div>
-      <dl class="numeros">
-        {numeros.map((n) => (
-          <div class="numero">
-            <dt>{n.etiqueta}</dt>
-            <dd>{n.valor}</dd>
+  <!-- Últimas novedades: las 2 más nuevas; el resto en /novedades/ -->
+  {ultimasNovedades.length > 0 && (
+    <section class="seccion seccion--gris" aria-labelledby="t-novedades">
+      <div class="contenedor">
+        <div class="novedades-cabeza">
+          <div class="pila" style="--espacio: 1.25rem">
+            <p class="etiqueta">Frontera Living</p>
+            <h2 id="t-novedades" class="titulo-editorial">Últimas <em>novedades.</em></h2>
           </div>
-        ))}
-      </dl>
-      <p class="fabrica-texto">Centros de mecanizado para el corte de tela y madera, y producción propia del poliéster que va adentro de cada sillón y colchón.</p>
-      <a class="boton boton--claro" href="/fabrica/">Conocé la fábrica</a>
+          <a class="boton" href="/novedades/">Ver todas</a>
+        </div>
+        <div class="novedades">
+          {ultimasNovedades.map((n) => <TarjetaNovedad novedad={n} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Misión, visión y valores (manual de marca 2025) -->
+  <section class="seccion" aria-labelledby="t-mision">
+    <div class="contenedor mision-grilla">
+      <div class="pila" style="--espacio: 1.25rem">
+        <p class="etiqueta">Lo que nos mueve</p>
+        <h2 id="t-mision" class="titulo-editorial">Bienestar <em>sin desperdicios.</em></h2>
+      </div>
+      <div class="mision-textos">
+        <div class="pila" style="--espacio: 0.6rem">
+          <h3>Misión</h3>
+          <p>Crear bienestar y espacios confortables a través de una organización sin desperdicios, con productos de diseño y calidad pensados para el usuario.</p>
+        </div>
+        <div class="pila" style="--espacio: 0.6rem">
+          <h3>Visión</h3>
+          <p>Estar en cada hogar del país, ser líderes nacionales por calidad e innovación y ser reconocidos por nuestra trayectoria y diseño.</p>
+        </div>
+      </div>
+    </div>
+    <div class="contenedor">
+      <ul class="valores" aria-label="Valores">
+        {valores.map((v) => <li>{v}</li>)}
+      </ul>
     </div>
   </section>
 
-  <!-- 6. Productos destacados: se deslizan con el dedo -->
-  <section class="seccion" aria-labelledby="t-destacados">
+  <!-- Productos destacados: se deslizan con el dedo -->
+  <section class="seccion seccion--gris" aria-labelledby="t-destacados">
     <div class="contenedor">
-      <div class="encabezado-seccion">
-        <p class="antetitulo">Destacados</p>
-        <h2 id="t-destacados">Lo que estamos fabricando</h2>
+      <div class="pila encabezado-seccion" style="--espacio: 1.25rem">
+        <p class="etiqueta">Destacados</p>
+        <h2 id="t-destacados" class="titulo-editorial">Lo que estamos <em>fabricando.</em></h2>
       </div>
     </div>
     <ul class="carril" role="list">
@@ -92,60 +141,57 @@ const destacados = (await getCollection('productos', (p) => p.data.destacado)).s
     </ul>
   </section>
 
-  <!-- 7. Dónde comprar -->
-  <section class="seccion seccion--gris" aria-labelledby="t-donde">
-    <div class="contenedor pila" style="--espacio: 1.5rem">
-      <p class="antetitulo">Dónde comprar</p>
-      <h2 id="t-donde">¿En qué ciudad estás?</h2>
-      <p>Vendemos a través de mueblerías y distribuidores de todo el país. Encontrá el más cercano.</p>
-      <a class="boton boton--rojo" href="/donde-comprar/">Buscar puntos de venta</a>
-    </div>
-  </section>
-
-  <!-- La fábrica en el mapa -->
-  <section aria-labelledby="t-mapa">
-    <h2 id="t-mapa" class="visualmente-oculto">Dónde está la fábrica</h2>
-    <Mapa variante="ancho" />
-  </section>
-
-  <!-- 8. Distribuidores -->
-  <section class="distribuidores" aria-labelledby="t-distribuidores">
-    <div class="contenedor pila" style="--espacio: 1.5rem">
-      <p class="antetitulo">Distribuidores</p>
-      <h2 id="t-distribuidores">¿Tenés una mueblería? Trabajemos juntos</h2>
-      <a class="boton boton--claro" href="/distribuidores/">Quiero ser distribuidor</a>
-    </div>
-  </section>
+  <SeccionUbicacion />
 </Base>
 
 <style>
-  /* Portada */
-  .portada { padding-block: clamp(2rem, 1rem + 4vw, 5rem) var(--seccion); overflow: clip; }
-  .portada-grilla { display: grid; gap: 2.5rem; }
-  .titulo-hero { font-size: var(--t-hero); line-height: 0.95; }
-  .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); }
-  .portada-foto {
+  /* Portada a pantalla completa con la foto aérea */
+  .portada {
     position: relative;
     display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 5;
-    background: var(--gris-claro);
-    overflow: hidden;
+    align-items: end;
+    min-block-size: min(92svh, 56rem);
+    padding-block: 6rem clamp(3rem, 2rem + 5vw, 6rem);
+    color: var(--blanco);
+    overflow: clip;
+    isolation: isolate;
   }
-  .portada-foto > :global(img) { position: relative; inline-size: 92%; block-size: auto; }
-  /* La grilla del isologo, ampliada y casi invisible, hace de marco de la foto */
-  .marco-grilla {
+  .portada :global(.portada-foto) {
     position: absolute;
-    inset: -8%;
-    color: #E3E3E3;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+    z-index: -2;
   }
-  .marco-grilla :global(svg) { inline-size: 100%; block-size: 100%; }
-  .marco-grilla :global(path) { fill: currentColor; }
+  .portada::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(30 30 34 / 0.85), rgb(30 30 34 / 0.35) 60%, rgb(30 30 34 / 0.45));
+  }
+  .titulo-hero { font-size: var(--t-hero); line-height: 0.98; letter-spacing: -0.03em; text-transform: none; max-inline-size: 13ch; text-wrap: balance; }
+  .titulo-hero em { font-style: normal; font-weight: 600; color: var(--rojo); text-shadow: 0 2px 18px rgb(0 0 0 / 0.35); }
+  @media (min-width: 64rem) { .titulo-hero em { font-weight: 400; } }
+  .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); max-inline-size: 46ch; }
+  .etiqueta--clara { color: var(--blanco); }
 
+  /* Quiénes somos */
+  .nosotros-grilla { display: grid; gap: 2rem; }
+  .nosotros-texto p { color: var(--texto-suave); font-size: 1.05rem; line-height: 1.75; }
   @media (min-width: 64rem) {
-    .portada-grilla { grid-template-columns: 1fr 1.15fr; align-items: center; gap: 4rem; }
-    .portada-foto { aspect-ratio: 1; }
+    .nosotros-grilla { grid-template-columns: 1.7fr 1fr; align-items: end; gap: 5rem; }
   }
+
+  /* Números */
+  .numeros-seccion { padding-block: clamp(3rem, 2rem + 4vw, 6rem); }
+  .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--calle); }
+  .numero { display: flex; flex-direction: column-reverse; gap: 0.35rem; }
+  .numero dd { font-size: clamp(2.2rem, 1.4rem + 3vw, 4.5rem); font-weight: 800; line-height: 1; }
+  .numero dt { font-size: var(--t-chico); opacity: 0.85; }
+  @media (min-width: 64rem) { .numeros { grid-template-columns: repeat(4, 1fr); } }
 
   /* Dos mundos */
   .mundos { display: grid; gap: var(--calle); }
@@ -156,10 +202,8 @@ const destacados = (await getCollection('productos', (p) => p.data.destacado)).s
   .mundo-texto { display: grid; gap: 0.75rem; padding: 1.75rem var(--margen) 2.5rem; }
   .mundo--oscuro { background: var(--gris-oscuro); color: var(--blanco); }
   .mundo--oscuro:hover { color: var(--blanco); }
-  .mundo-ir { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; }
-  .mundo-ir { color: var(--rojo); }
+  .mundo-ir { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rojo); }
   .mundo--oscuro .mundo-ir { color: var(--blanco); }
-
   @media (min-width: 48rem) {
     .mundos { grid-template-columns: 1fr 1fr; }
     .mundo { grid-template-rows: auto 1fr; }
@@ -170,26 +214,24 @@ const destacados = (await getCollection('productos', (p) => p.data.destacado)).s
     .mundos:has(.mundo:last-child:hover) { --der: 1.3fr; }
   }
 
-  /* Números */
-  .numeros {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--calle);
-    margin-block-end: 2.5rem;
-  }
-  .numero {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.25rem;
-    padding: 1.25rem 1rem;
-    background: color-mix(in srgb, var(--blanco) 6%, transparent);
-  }
-  .numero dd { font-size: clamp(2rem, 1.4rem + 3vw, 4.5rem); font-weight: 800; line-height: 1; }
-  .numero dt { font-size: var(--t-chico); }
-  .fabrica-texto { margin-block-end: 2rem; }
-  @media (min-width: 64rem) { .numeros { grid-template-columns: repeat(4, 1fr); } }
+  /* Novedades */
+  .novedades-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-block-end: 2.5rem; }
+  .novedades { display: grid; gap: var(--calle); }
+  @media (min-width: 48rem) { .novedades { grid-template-columns: 1fr 1fr; } }
 
-  /* Carril de destacados: se desliza con el dedo, sin secuestrar el scroll */
+  /* Misión y valores */
+  .mision-grilla { display: grid; gap: 2.5rem; margin-block-end: 3rem; }
+  .mision-textos { display: grid; gap: 2rem; }
+  .mision-textos h3 { font-size: 0.75rem; letter-spacing: 0.3em; color: var(--rojo); }
+  .mision-textos p { color: var(--texto-suave); line-height: 1.75; }
+  .valores { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--calle); }
+  .valores li { padding: 1.5rem 1.25rem; background: var(--gris-claro); font-weight: 800; text-transform: uppercase; }
+  @media (min-width: 64rem) {
+    .mision-grilla { grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: end; }
+    .valores { grid-template-columns: repeat(6, 1fr); }
+  }
+
+  /* Carril de destacados */
   .carril {
     display: grid;
     grid-auto-flow: column;
@@ -204,11 +246,5 @@ const destacados = (await getCollection('productos', (p) => p.data.destacado)).s
     scrollbar-width: thin;
   }
   .carril li { scroll-snap-align: start; }
-  @media (min-width: 90rem) {
-    .carril { padding-inline: calc((100% - var(--ancho-max)) / 2); }
-  }
-
-  /* Distribuidores */
-  .distribuidores { background: var(--rojo); color: var(--blanco); padding-block: var(--seccion); }
-  .distribuidores .antetitulo::before { background: var(--blanco); }
+  @media (min-width: 90rem) { .carril { padding-inline: calc((100% - var(--ancho-max)) / 2); } }
 </style>

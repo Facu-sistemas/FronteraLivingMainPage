@@ -3,29 +3,20 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
 import FilaProducto from '../../components/FilaProducto.astro';
-import TarjetaProducto from '../../components/TarjetaProducto.astro';
 import portada from '../../assets/productos/onix/onix-2cpos-amarillo-abierto.webp';
 
 const living = (await getCollection('productos', (p) => p.data.seccion === 'living')).sort((a, b) => a.data.orden - b.data.orden);
 const moderna = living.filter((p) => p.data.linea === 'moderna');
-const clasica = living.filter((p) => p.data.linea === 'clasica');
-// Modelos de la Línea Clásica que figuran en la web actual; se suman como fichas cuando haya fotos.
-const modelosClasica = ['Paris', 'Berlin', 'Limay', 'Madrid', 'Tokio', 'Lisboa'];
 ---
 
-<Base titulo="Living" descripcion="Sillones, sofás, rinconeros y butacones fabricados en San Francisco, Córdoba. Línea Moderna y Línea Clásica.">
+<Base titulo="Living" descripcion="Sillones, sofás, rinconeros y butacones de la Línea Moderna, fabricados en San Francisco, Córdoba.">
   <EncabezadoPagina
     antetitulo="Living"
     titulo="Sillones hechos en fábrica propia"
-    bajada="Más de 45 años fabricando juegos de living en San Francisco, Córdoba. Dos líneas: Moderna y Clásica."
+    bajada="Más de 45 años fabricando juegos de living en San Francisco, Córdoba."
     foto={portada}
     fotoAlt="Sofá Onix amarillo con los asientos extendidos"
-  >
-    <nav class="saltos" aria-label="Líneas">
-      <a href="#moderna">Línea Moderna</a>
-      <a href="#clasica">Línea Clásica</a>
-    </nav>
-  </EncabezadoPagina>
+  />
 
   <section id="moderna" class="seccion seccion--gris" aria-labelledby="t-moderna">
     <div class="contenedor">
@@ -40,53 +31,8 @@ const modelosClasica = ['Paris', 'Berlin', 'Limay', 'Madrid', 'Tokio', 'Lisboa']
     </div>
   </section>
 
-  <section id="clasica" class="seccion" aria-labelledby="t-clasica">
-    <div class="contenedor">
-      <div class="encabezado-seccion">
-        <p class="antetitulo">{modelosClasica.length} modelos</p>
-        <h2 id="t-clasica">Línea Clásica</h2>
-        <p>Modelos con nombre de ciudad, de líneas tradicionales.</p>
-      </div>
-      {clasica.length > 0 ? (
-        <div class="grilla-productos">{clasica.map((producto) => <TarjetaProducto producto={producto} />)}</div>
-      ) : (
-        <ul class="modelos">
-          {modelosClasica.map((m) => <li><span>{m}</span></li>)}
-        </ul>
-      )}
-    </div>
-  </section>
 </Base>
 
 <style>
-  .saltos { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-  .saltos a {
-    display: inline-block;
-    padding-block: 0.6rem;
-    font-weight: 600;
-    font-size: var(--t-chico);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration-color: var(--rojo);
-    text-decoration-thickness: 2px;
-  }
   .filas { display: grid; gap: clamp(3.5rem, 2rem + 5vw, 7rem); }
-  .modelos {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--calle);
-  }
-  .modelos li {
-    display: grid;
-    align-items: end;
-    aspect-ratio: 4 / 3;
-    padding: 1.25rem;
-    background: var(--gris-claro);
-    font-size: var(--t-h3);
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-  @media (min-width: 48rem) { .modelos { grid-template-columns: repeat(3, 1fr); } }
 </style>

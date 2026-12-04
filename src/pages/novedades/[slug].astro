@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNovedades, fechaLarga } from '../../lib/novedades';
+
+export async function getStaticPaths() {
+  const novedades = await getNovedades();
+  return novedades.map((novedad) => ({ params: { slug: novedad.id }, props: { novedad } }));
+}
+
+const { novedad } = Astro.props as { novedad: CollectionEntry<'novedades'> };
+const { Content } = await render(novedad);
+const d = novedad.data;
+---
+
+<Base titulo={d.titulo} descripcion={d.resumen}>
+  <article class="nota">
+    <header class="contenedor cabeza pila" style="--espacio: 1.25rem">
+      <nav class="migas" aria-label="Ubicación"><a href="/novedades/">Novedades</a></nav>
+      <time datetime={d.fecha.toISOString().slice(0, 10)}>{fechaLarga(d.fecha)}</time>
+      <h1 class="titulo-editorial">{d.titulo}</h1>
+      <p class="bajada">{d.resumen}</p>
+    </header>
+    <div class="contenedor">
+      <div class:list={['foto', { 'foto--contener': d.ajuste === 'contener' }]}>
+        <Image src={d.imagen} alt={d.imagenAlt} widths={[640, 1000, 1600]} sizes="(min-width: 90rem) 90rem, 100vw" fetchpriority="high" loading="eager" />
+      </div>
+      <div class="cuerpo">
+        <Content />
+      </div>
+      <p class="volver"><a class="boton" href="/novedades/">← Todas las novedades</a></p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .nota { padding-block: clamp(2rem, 1rem + 4vw, 5rem) var(--seccion); }
+  .migas a { font-size: var(--t-chico); }
+  time { display: block; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rojo); }
+  .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); color: var(--texto-suave); }
+  .cabeza { margin-block-end: 2.5rem; }
+  .foto { aspect-ratio: 21 / 10; overflow: hidden; background: var(--gris-claro); }
+  .foto :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .foto--contener { padding: 4%; }
+  .foto--contener :global(img) { object-fit: contain; }
+  .cuerpo { max-inline-size: 42rem; margin-block: 3rem; display: grid; gap: 1rem; font-size: 1.05rem; }
+  .cuerpo :global(h2) { font-size: var(--t-h3); margin-block-start: 1rem; }
+  .cuerpo :global(a) { color: var(--rojo); font-weight: 600; }
+</style>

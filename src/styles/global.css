@@ -12,6 +12,8 @@
   img, picture, svg, video { display: block; max-inline-size: 100%; block-size: auto; }
   input, button, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
+  /* Que el atributo hidden siempre oculte, aunque el elemento tenga display: grid/flex propio */
+  [hidden] { display: none !important; }
 }
 
 @layer tokens {
@@ -200,6 +202,31 @@
     block-size: 0.9em;
     background: var(--color-linea, var(--gris-medio));
   }
+
+  /* Estilo editorial (tomado de la web de los pasantes): título grande en minúsculas,
+     con una palabra en rojo y en peso fino: <h2 class="titulo-editorial">Hacemos <em>confort</em>.</h2> */
+  .titulo-editorial {
+    font-size: clamp(2.2rem, 1.4rem + 3.6vw, 5rem);
+    font-weight: 800; /* el sitio carga 300, 400, 600 y 800: no se suma otro peso */
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-transform: none;
+  }
+  .titulo-editorial em { font-style: normal; font-weight: 300; color: var(--rojo); }
+  .seccion--oscura .titulo-editorial em { color: var(--rojo); }
+
+  /* Etiqueta espaciada en rojo con una línea a la derecha ("QUIÉNES SOMOS ———") */
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rojo);
+  }
+  .etiqueta::after { content: ''; inline-size: clamp(3rem, 8vw, 6.5rem); block-size: 1px; background: currentColor; opacity: 0.5; }
 
   .aviso {
     border-inline-start: 4px solid var(--rojo);

@@ -1,0 +1,65 @@
+---
+import Mapa from './Mapa.astro';
+import { contacto } from '../data/sitio';
+
+interface Props {
+  /** Nivel del título: h2 dentro de una página, h1 si es lo principal (Contacto). */
+  nivel?: 'h1' | 'h2';
+}
+const { nivel = 'h2' } = Astro.props;
+const Titulo = nivel;
+---
+
+<!-- "Estamos acá": panel oscuro con los datos (estilo de la web de los pasantes) y el mapa al lado -->
+<section class="ubicacion" aria-labelledby="t-ubicacion">
+  <div class="panel">
+    <p class="etiqueta">Frontera Living</p>
+    <Titulo id="t-ubicacion" class="titulo">Estamos <em>acá.</em></Titulo>
+    <p class="intro">En el Parque Industrial de San Francisco, Córdoba.</p>
+    <div class="datos">
+      <div>
+        <h3>Teléfonos</h3>
+        <ul>{contacto.telefonos.map((t) => <li><a href={t.href}>{t.texto}</a></li>)}</ul>
+      </div>
+      <div>
+        <h3>Líneas rotativas</h3>
+        <p><a href={contacto.rotativas.href}>{contacto.rotativas.texto}</a></p>
+      </div>
+      <div>
+        <h3>Dirección</h3>
+        <p><a href={contacto.mapa} rel="noopener">{contacto.direccion}<br />{contacto.ciudad}</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="lado-mapa">
+    <Mapa variante="panel" />
+  </div>
+</section>
+
+<style>
+  .ubicacion { display: grid; background: var(--gris-oscuro); color: var(--blanco); }
+  .panel { display: grid; gap: 1.5rem; align-content: center; padding: var(--seccion) var(--margen); }
+  .titulo {
+    font-size: clamp(3.4rem, 2rem + 6vw, 7rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .titulo em { display: block; font-style: normal; font-weight: 300; color: var(--rojo); }
+  .intro { font-size: 1.05rem; max-inline-size: 30ch; }
+  .datos { display: grid; gap: 1.75rem; margin-block-start: 1rem; }
+  .datos h3 { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3em; margin-block-end: 0.6rem; opacity: 0.85; }
+  .datos ul { list-style: none; padding: 0; }
+  .datos a { display: inline-block; padding-block: 0.25rem; text-decoration: none; font-size: 1.05rem; }
+  .datos a:hover { color: var(--blanco); text-decoration: underline; text-decoration-color: var(--rojo); }
+  .lado-mapa { min-block-size: 24rem; }
+
+  @media (min-width: 48rem) {
+    .datos { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 64rem) {
+    .ubicacion { grid-template-columns: 1fr 1.25fr; min-block-size: 40rem; }
+    .panel { padding-inline: max(var(--margen), calc((100vw - var(--ancho-max)) / 2)) 4rem; }
+  }
+</style>

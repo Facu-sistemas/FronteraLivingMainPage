@@ -12,7 +12,7 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href);
 
     <nav class="nav-escritorio" aria-label="Principal">
       <ul>
-        {navegacion.slice(0, 6).map((item) => (
+        {navegacion.slice(0, 5).map((item) => (
           <li><a href={item.href} aria-current={activo(item.href) ? 'page' : undefined}>{item.texto}</a></li>
         ))}
       </ul>

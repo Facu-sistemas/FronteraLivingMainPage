@@ -1,47 +1,31 @@
 ---
 import Base from '../layouts/Base.astro';
-import EncabezadoPagina from '../components/EncabezadoPagina.astro';
-import Mapa from '../components/Mapa.astro';
+import SeccionUbicacion from '../components/SeccionUbicacion.astro';
 import { contacto } from '../data/sitio';
 ---
 
-<Base titulo="Contacto" descripcion="Teléfonos y dirección de la fábrica de Frontera Living en San Francisco, Córdoba.">
-  <EncabezadoPagina antetitulo="Contacto" titulo="Hablemos" bajada="Llamanos o vení a la fábrica, en el parque industrial de San Francisco, Córdoba.">
-    <div class="botones">
-      <a class="boton boton--rojo" href={contacto.telefonos[0].href}>Llamar al {contacto.telefonos[0].texto}</a>
-    </div>
-  </EncabezadoPagina>
+<Base titulo="Contacto" descripcion="Teléfonos, dirección y mapa de la fábrica de Frontera Living en San Francisco, Córdoba.">
+  <SeccionUbicacion nivel="h1" />
 
-  <section class="seccion seccion--gris" aria-label="Datos de contacto">
-    <div class="contenedor datos">
-      <div class="dato">
-        <h2>Teléfonos</h2>
-        <ul>{contacto.telefonos.map((t) => <li><a class="grande" href={t.href}>{t.texto}</a></li>)}</ul>
-        <p>Líneas rotativas: <a href={contacto.rotativas.href}>{contacto.rotativas.texto}</a></p>
-      </div>
-      <div class="dato">
-        <h2>Fábrica</h2>
-        <p><a class="grande" href={contacto.mapa} rel="noopener">{contacto.direccion}<br />{contacto.ciudad}</a></p>
-      </div>
-      <div class="dato">
-        <h2>Trabajá con nosotros</h2>
-        <p>Mandanos tus datos y tu CV: los recibe Recursos Humanos.</p>
-        <p><a class="boton" href={contacto.rrhh}>Cargar mi CV</a></p>
-      </div>
+  <section class="seccion" aria-label="Otras consultas">
+    <div class="contenedor extras">
+      <a class="extra" href={contacto.rrhh}>
+        <p class="etiqueta">Trabajá con nosotros</p>
+        <p class="extra-titulo">Mandanos tus datos y tu CV <span aria-hidden="true">→</span></p>
+      </a>
+      <a class="extra" href="/garantia/">
+        <p class="etiqueta">Garantía</p>
+        <p class="extra-titulo">Cómo hacer un reclamo <span aria-hidden="true">→</span></p>
+      </a>
     </div>
-  </section>
-
-  <section aria-labelledby="t-mapa">
-    <h2 id="t-mapa" class="visualmente-oculto">Cómo llegar a la fábrica</h2>
-    <Mapa variante="ancho" />
   </section>
 </Base>
 
 <style>
-  .datos { display: grid; gap: var(--calle); }
-  .dato { display: grid; gap: 0.75rem; align-content: start; padding: 1.75rem 1.5rem; background: var(--blanco); }
-  .dato h2 { font-size: var(--t-chico); letter-spacing: 0.14em; }
-  .dato ul { list-style: none; padding: 0; }
-  .grande { display: inline-block; padding-block: 0.3rem; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
-  @media (min-width: 64rem) { .datos { grid-template-columns: repeat(3, 1fr); } }
+  .extras { display: grid; gap: var(--calle); }
+  .extra { display: grid; gap: 0.75rem; padding: 2rem 1.75rem; background: var(--gris-claro); text-decoration: none; transition: background-color var(--rapido); }
+  .extra:hover { background: #E4E4E4; color: inherit; }
+  .extra-titulo { font-size: var(--t-h3); font-weight: 800; letter-spacing: -0.01em; }
+  .extra-titulo span { color: var(--rojo); }
+  @media (min-width: 48rem) { .extras { grid-template-columns: 1fr 1fr; } }
 </style>

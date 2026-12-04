@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import TarjetaNovedad from '../../components/TarjetaNovedad.astro';
+import { getNovedades } from '../../lib/novedades';
+
+const novedades = await getNovedades();
+---
+
+<Base titulo="Novedades" descripcion="Lanzamientos y novedades de la fábrica de Frontera Living en San Francisco, Córdoba.">
+  <EncabezadoPagina antetitulo="Novedades" titulo="Lo nuevo de la fábrica" bajada="Lanzamientos, productos y lo que pasa en nuestra planta de San Francisco, Córdoba." />
+  <section class="seccion seccion--gris" aria-label="Todas las novedades">
+    <div class="contenedor">
+      {novedades.length > 0 ? (
+        <div class="lista">{novedades.map((n) => <TarjetaNovedad novedad={n} />)}</div>
+      ) : (
+        <p>Todavía no hay novedades publicadas.</p>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lista { display: grid; gap: var(--calle); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+</style>

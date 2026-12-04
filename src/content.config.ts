@@ -25,4 +25,21 @@ const productos = defineCollection({
     }),
 });
 
-export const collections = { productos };
+// Novedades de la fábrica: un .md por novedad en src/content/novedades/. En el Inicio se ven las 2 últimas.
+const novedades = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/novedades' }),
+  schema: ({ image }) =>
+    z.object({
+      titulo: z.string(),
+      fecha: z.coerce.date(),
+      resumen: z.string(),
+      imagen: image(),
+      imagenAlt: z.string(),
+      /** contener = producto recortado sobre fondo gris (no se corta); cubrir = foto ambientada. */
+      ajuste: z.enum(['cubrir', 'contener']).default('cubrir'),
+      /** true = no se publica (para dejar una novedad a medio escribir). */
+      borrador: z.boolean().default(false),
+    }),
+});
+
+export const collections = { productos, novedades };

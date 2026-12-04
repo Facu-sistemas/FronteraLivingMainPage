@@ -2,8 +2,8 @@
 import { contacto } from '../data/sitio';
 
 interface Props {
-  /** Alto relativo del mapa: más alto en celular, más apaisado en escritorio. */
-  variante?: 'normal' | 'ancho';
+  /** normal/ancho: mapa con tarjeta de dirección. panel: llena el alto de su contenedor, solo con el botón "Cómo llegar". */
+  variante?: 'normal' | 'ancho' | 'panel';
 }
 const { variante = 'normal' } = Astro.props;
 const [lat, lng] = contacto.coordenadas;
@@ -13,14 +13,18 @@ const [lat, lng] = contacto.coordenadas;
      Sin JS (o hasta que carga) se ve la dirección con el link a Google Maps. -->
 <div class:list={['mapa', `mapa--${variante}`]} data-mapa data-lat={lat} data-lng={lng}>
   <div class="mapa-lienzo" data-lienzo role="region" aria-label="Mapa con la ubicación de la fábrica de Frontera Living"></div>
-  <div class="mapa-tarjeta">
-    <p class="antetitulo">La fábrica</p>
-    <p class="mapa-dir">{contacto.direccion}<br />{contacto.ciudad}</p>
-    <div class="botones">
-      <a class="boton boton--rojo" href={contacto.comoLlegar} rel="noopener">Cómo llegar</a>
-      <a class="boton" href={contacto.telefonos[0].href}>Llamar</a>
+  {variante === 'panel' ? (
+    <a class="boton boton--rojo mapa-ir" href={contacto.comoLlegar} rel="noopener">Cómo llegar →</a>
+  ) : (
+    <div class="mapa-tarjeta">
+      <p class="antetitulo">La fábrica</p>
+      <p class="mapa-dir">{contacto.direccion}<br />{contacto.ciudad}</p>
+      <div class="botones">
+        <a class="boton boton--rojo" href={contacto.comoLlegar} rel="noopener">Cómo llegar</a>
+        <a class="boton" href={contacto.telefonos[0].href}>Llamar</a>
+      </div>
     </div>
-  </div>
+  )}
 </div>
 
 <script>
@@ -108,6 +112,11 @@ const [lat, lng] = contacto.coordenadas;
       box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
     }
   }
+
+  /* Panel: el mapa ocupa todo el alto de su columna */
+  .mapa--panel { block-size: 100%; }
+  .mapa--panel .mapa-lienzo { aspect-ratio: auto; block-size: 100%; min-block-size: 24rem; }
+  .mapa-ir { position: absolute; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 1000; }
 
   /* Marcador: un bloque rojo de la grilla con borde blanco, como en el isologo */
   .mapa :global(.mapa-marcador span) {

@@ -1,56 +1,48 @@
 ---
-import logo from '../assets/marca/logo-cuadrado.svg?raw';
+import logo from '../assets/marca/logo-horizontal.svg?raw';
 import { navegacion, contacto } from '../data/sitio';
 const anio = new Date().getFullYear();
 ---
 
+<!-- Pie compacto: marca, links y contacto en una franja -->
 <footer class="pie">
-  <div class="contenedor grilla">
+  <div class="contenedor fila">
     <div class="marca">
       <a class="logo" href="/" aria-label="Frontera Living, ir al inicio" set:html={logo} />
       <p class="fabrica">Fabrica y comercializa</p>
     </div>
-
     <nav aria-label="Pie">
-      <h2 class="titulo">Sitio</h2>
-      <ul>
+      <ul class="links">
         {navegacion.map((item) => <li><a href={item.href}>{item.texto}</a></li>)}
         <li><a href={contacto.rrhh}>Trabajá con nosotros</a></li>
       </ul>
     </nav>
-
     <address>
-      <h2 class="titulo">Fábrica</h2>
-      <p><a href={contacto.mapa} rel="noopener">{contacto.direccion}<br />{contacto.ciudad}</a></p>
-      <ul>
-        {contacto.telefonos.map((t) => <li><a href={t.href}>{t.texto}</a></li>)}
-        <li>Líneas rotativas: <a href={contacto.rotativas.href}>{contacto.rotativas.texto}</a></li>
-      </ul>
+      <a href={contacto.mapa} rel="noopener">{contacto.direccion}, {contacto.ciudad}</a>
+      <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>
     </address>
   </div>
   <div class="contenedor legal">
-    <p>© {anio} Frontera Living. Fábrica de living y descanso en San Francisco, Córdoba.</p>
+    <p>© {anio} Frontera Living</p>
   </div>
 </footer>
 
 <style>
-  .pie {
-    background: var(--gris-claro);
-    padding-block: var(--seccion) 1.5rem;
-    font-size: var(--t-chico);
-  }
-  .grilla { display: grid; gap: 2.5rem; }
-  .logo { display: block; inline-size: 6.5rem; }
+  .pie { background: var(--gris-claro); padding-block: 2.5rem 1rem; font-size: var(--t-chico); }
+  .fila { display: grid; gap: 1.5rem; align-items: center; }
+  .marca { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .logo { display: block; inline-size: 8.5rem; }
   .logo :global(svg) { inline-size: 100%; block-size: auto; }
-  .fabrica { margin-block-start: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-  .titulo { font-size: var(--t-chico); letter-spacing: 0.14em; margin-block-end: 0.75rem; }
-  ul { list-style: none; padding: 0; }
-  li a, address p a { display: inline-block; padding-block: 0.3rem; }
-  address { font-style: normal; }
-  address p { margin-block-end: 0.5rem; }
-  .legal { margin-block-start: 3rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--gris-medio); color: var(--texto-suave); }
+  .fabrica { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .links a, address a { display: inline-block; padding-block: 0.4rem; text-decoration: none; }
+  .links a:hover, address a:hover { text-decoration: underline; text-decoration-color: var(--rojo); }
+  address { font-style: normal; display: grid; }
+  .legal { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--gris-medio); color: var(--texto-suave); font-size: 0.75rem; }
 
-  @media (min-width: 48rem) {
-    .grilla { grid-template-columns: 1.2fr 1fr 1fr; }
+  @media (min-width: 64rem) {
+    .fila { grid-template-columns: auto 1fr auto; gap: 3rem; }
+    .links { justify-content: center; }
+    address { text-align: end; }
   }
 </style>

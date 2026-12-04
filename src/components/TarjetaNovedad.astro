@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { fechaLarga } from '../lib/novedades';
+
+interface Props {
+  novedad: CollectionEntry<'novedades'>;
+}
+const { novedad } = Astro.props;
+const d = novedad.data;
+---
+
+<article class="novedad">
+  <a class:list={['foto', { 'foto--contener': d.ajuste === 'contener' }]} href={`/novedades/${novedad.id}/`} tabindex="-1" aria-hidden="true">
+    <Image src={d.imagen} alt="" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 45vw, 100vw" loading="lazy" />
+  </a>
+  <div class="texto">
+    <time datetime={d.fecha.toISOString().slice(0, 10)}>{fechaLarga(d.fecha)}</time>
+    <h3><a href={`/novedades/${novedad.id}/`}>{d.titulo}</a></h3>
+    <p>{d.resumen}</p>
+    <a class="seguir" href={`/novedades/${novedad.id}/`} aria-hidden="true" tabindex="-1">Seguir leyendo →</a>
+  </div>
+</article>
+
+<style>
+  .novedad { display: grid; background: var(--blanco); }
+  .foto { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--gris-claro); }
+  .foto :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; transition: scale 0.6s var(--curva); }
+  .novedad:hover .foto :global(img) { scale: 1.03; }
+  .foto--contener { padding: 6%; }
+  .foto--contener :global(img) { object-fit: contain; }
+  .texto { display: grid; gap: 0.6rem; align-content: start; padding: 1.5rem 1.5rem 1.75rem; }
+  time { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rojo); }
+  h3 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); text-transform: none; letter-spacing: -0.01em; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; } /* toda la tarjeta es clickeable */
+  .novedad { position: relative; }
+  .texto p { color: var(--texto-suave); font-size: 0.95rem; }
+  .seguir { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rojo); text-decoration: none; }
+</style>
