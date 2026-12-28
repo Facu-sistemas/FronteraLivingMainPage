@@ -1,21 +1,29 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import CarruselNovedades from '../components/CarruselNovedades.astro';
 import Categorias from '../components/Categorias.astro';
 import SeccionUbicacion from '../components/SeccionUbicacion.astro';
 import { getNovedades } from '../lib/novedades';
-import aerea from '../assets/fabrica/aerea-frente.webp';
+import planta from '../assets/fabrica/portada-planta.jpg';
+import costuraCelular from '../assets/fabrica/portada-costura.jpg';
 
 // Orden del Inicio según la presentación "Cambios páginas web 2026":
 // portada, quiénes somos, novedades, productos por categoría y ubicación.
 const ultimasNovedades = (await getNovedades()).slice(0, 6);
+// La foto fija de la portada es el primer cuadro del video: el cambio de una a otro no se nota.
+const fijaCelular = await getImage({ src: costuraCelular, width: 720, format: 'webp' });
+const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp' });
 ---
 
 <Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
-  <!-- Portada: foto aérea de la planta (idea de la web de los pasantes) -->
+  <!-- Portada: video corto con tomas propias de la planta -->
   <section class="portada" aria-labelledby="t-portada">
-    <Image class="portada-foto" src={aerea} alt="Vista aérea de la planta de Frontera Living en el Parque Industrial de San Francisco, Córdoba" widths={[640, 960, 1440, 1920, 2560]} sizes="100vw" fetchpriority="high" loading="eager" />
+    <picture>
+      <source media="(min-width: 48rem)" srcset={fijaEscritorio.src} />
+      <img class="portada-foto" src={fijaCelular.src} width="720" height="900" alt="Producción en la planta de Frontera Living, San Francisco, Córdoba" fetchpriority="high" />
+    </picture>
+    <video class="portada-foto portada-video" muted loop playsinline preload="none" aria-hidden="true" data-celular="/video/portada-celular.mp4" data-escritorio="/video/portada.mp4"></video>
     <div class="contenedor portada-texto pila" style="--espacio: 1.5rem">
       <p class="etiqueta etiqueta--clara">Fábrica de living y descanso</p>
       <h1 id="t-portada" class="titulo-hero">Hacemos el lugar donde <em>descansás.</em></h1>
@@ -25,6 +33,7 @@ const ultimasNovedades = (await getNovedades()).slice(0, 6);
         <a class="boton boton--claro" href="/descanso/">Ver colchones</a>
       </div>
     </div>
+    <button class="pausa" type="button" hidden data-pausa>Pausar video</button>
   </section>
 
   <!-- Quiénes somos: juego tipográfico de la web de los pasantes -->
@@ -54,6 +63,28 @@ const ultimasNovedades = (await getNovedades()).slice(0, 6);
   <SeccionUbicacion compacta />
 </Base>
 
+<script>
+  // El video se pide después de la foto, y no se pide si la persona prefiere menos movimiento o ahorra datos.
+  const video = document.querySelector<HTMLVideoElement>('.portada-video');
+  const pausa = document.querySelector<HTMLButtonElement>('[data-pausa]');
+  const ahorra = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (video && pausa && !ahorra && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let pausado = false;
+    video.muted = true;
+    video.src = (matchMedia('(min-width: 48rem)').matches ? video.dataset.escritorio : video.dataset.celular)!;
+    video.addEventListener('playing', () => { video.classList.add('listo'); pausa.hidden = false; }, { once: true });
+    pausa.addEventListener('click', () => {
+      pausado = !pausado;
+      if (pausado) video.pause(); else video.play().catch(() => {});
+      pausa.textContent = pausado ? 'Reproducir video' : 'Pausar video';
+    });
+    // Fuera de pantalla no gasta batería
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !pausado) video.play().catch(() => {}); else video.pause();
+    }).observe(video);
+  }
+</script>
+
 <style>
   /* Portada a pantalla completa con la foto aérea */
   .portada {
@@ -72,7 +103,6 @@ const ultimasNovedades = (await getNovedades()).slice(0, 6);
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    object-position: 60% 50%;
     z-index: -2;
   }
   .portada::before {
@@ -80,10 +110,39 @@ const ultimasNovedades = (await getNovedades()).slice(0, 6);
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(to top, rgb(30 30 34 / 0.85), rgb(30 30 34 / 0.35) 60%, rgb(30 30 34 / 0.45));
+    background: linear-gradient(to top, rgb(30 30 34 / 0.9), rgb(30 30 34 / 0.6) 60%, rgb(30 30 34 / 0.25));
+  }
+  .portada-video { opacity: 0; transition: opacity 0.4s; }
+  .portada-video.listo { opacity: 1; }
+  .pausa {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: var(--margen);
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 0;
+    background: rgb(30 30 34 / 0.6);
+    color: var(--blanco);
+    font-size: var(--t-chico);
+  }
+  .portada .boton { white-space: nowrap; }
+  @media (max-width: 63.99rem) {
+    /* Los botones tienen que quedar por encima de la barra fija de abajo */
+    .portada { min-block-size: min(100svh - 4.25rem - var(--barra-inferior), 56rem); padding-block: 4.5rem 2rem; }
+  }
+  @media (max-width: 29.99rem) {
+    .portada .botones { display: grid; grid-template-columns: 1fr 1fr; }
+    .portada .etiqueta { letter-spacing: 0.2em; }
+    .portada .etiqueta::after { display: none; }
+    .portada .boton { padding-inline: 0.5rem; font-size: 0.85rem; letter-spacing: 0.02em; }
+  }
+  @media (min-width: 64rem) {
+    /* El texto va a la izquierda: se oscurece ese lado y el video queda limpio a la derecha */
+    .portada::before { background: linear-gradient(to right, rgb(30 30 34 / 0.88), rgb(30 30 34 / 0.6) 45%, rgb(30 30 34 / 0.1) 80%); }
+    .pausa { inset-block: auto 1.5rem; }
   }
   .titulo-hero { font-size: var(--t-hero); line-height: 0.98; letter-spacing: -0.03em; text-transform: none; max-inline-size: 13ch; text-wrap: balance; }
-  .titulo-hero em { font-style: normal; font-weight: 600; color: var(--rojo); text-shadow: 0 2px 18px rgb(0 0 0 / 0.35); }
+  .titulo-hero em { font-style: normal; font-weight: 600; }
   @media (min-width: 64rem) { .titulo-hero em { font-weight: 400; } }
   .bajada { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); max-inline-size: 46ch; }
   .etiqueta--clara { color: var(--blanco); }
@@ -97,9 +156,4 @@ const ultimasNovedades = (await getNovedades()).slice(0, 6);
 
   .nosotros { padding-block: clamp(3rem, 2rem + 4vw, 6rem); }
   .productos { padding-block: clamp(2.5rem, 2rem + 2vw, 4rem); background: var(--blanco); }
-
-  /* Celular: los botones quedan por encima de la barra fija de abajo */
-  @media (max-width: 63.99rem) {
-    .portada { min-block-size: min(100svh - 4.25rem - var(--barra-inferior), 56rem); padding-block: 4rem 2rem; }
-  }
 </style>

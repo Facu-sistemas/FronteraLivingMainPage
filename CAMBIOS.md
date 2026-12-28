@@ -10,6 +10,10 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 - Se quitaron las dos imágenes grandes de Living y Descanso.
 - Página Empresa: números, fotos de la planta, misión, visión y valores, que antes estaban en el Inicio.
 - Página Productos: categorías y todos los modelos.
+- Logo más chico y entero en las páginas sin foto (Enviar CV, Garantía, Novedades).
+
+**A prueba (no definitivo)**
+- Portada con video de la planta en lugar de la foto. Falta la opinión del equipo; si no convence, vuelve la foto.
 
 **Pendiente**
 - Redes sociales: faltan los links.
