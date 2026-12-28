@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import CarruselNovedades from '../components/CarruselNovedades.astro';
 import Categorias from '../components/Categorias.astro';
+import Recorrido from '../components/Recorrido.astro';
 import SeccionUbicacion from '../components/SeccionUbicacion.astro';
 import { getNovedades } from '../lib/novedades';
 import planta from '../assets/fabrica/portada-planta.jpg';
@@ -17,6 +18,9 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
 ---
 
 <Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
+  <!-- Marca que habrá animación antes de pintar, para que el título no se vea un instante y desaparezca -->
+  <script is:inline slot="head">if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('anima');</script>
+
   <!-- Portada: video corto con tomas propias de la planta -->
   <section class="portada" aria-labelledby="t-portada">
     <picture>
@@ -50,6 +54,8 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
     </div>
   </section>
 
+  <Recorrido />
+
   <CarruselNovedades novedades={ultimasNovedades} />
 
   <!-- Productos por categoría -->
@@ -64,6 +70,8 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
 </Base>
 
 <script>
+  if (document.documentElement.classList.contains('anima')) import('../scripts/animaciones-inicio').then((m) => m.iniciar());
+
   // El video se pide después de la foto, y no se pide si la persona prefiere menos movimiento o ahorra datos.
   const video = document.querySelector<HTMLVideoElement>('.portada-video');
   const pausa = document.querySelector<HTMLButtonElement>('[data-pausa]');
@@ -86,6 +94,12 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
 </script>
 
 <style>
+  /* Espera a la animación de entrada. Si el script no llega, a los 2,5 s el texto aparece igual. */
+  :global(html.anima:not(.anima-lista)) .portada-texto { animation: esperar 2.5s step-end both; }
+  @keyframes esperar { from { opacity: 0; } to { opacity: 1; } }
+  /* Aire para que la máscara de SplitText no corte acentos ni la "g" */
+  :global(.palabra-mask) { padding-block: 0.16em; margin-block: -0.16em; }
+
   /* Portada a pantalla completa con la foto aérea */
   .portada {
     position: relative;
