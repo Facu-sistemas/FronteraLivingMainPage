@@ -1,16 +1,20 @@
 // Datos generales del sitio. Fuente: Guia-Web-FronteraLiving.md y Manual de Marca 2025.
 // Los datos de contacto salen de la web actual: confirmar antes de publicar en producción.
 
-// El Inicio es la fábrica (decisión 04/12: "Nuestra fábrica" pasa a ser la página principal).
 // Dónde comprar y Distribuidores se sacaron; las URLs viejas redirigen a Contacto (.htaccess).
+// Orden pedido en la presentación "Cambios páginas web 2026".
 export const navegacion = [
-  { href: '/living/', texto: 'Living' },
-  { href: '/descanso/', texto: 'Descanso' },
-  { href: '/hoteleria/', texto: 'Hotelería' },
-  { href: '/novedades/', texto: 'Novedades' },
-  { href: '/contacto/', texto: 'Contacto' },
-  { href: '/garantia/', texto: 'Garantía' },
-] as const;
+  { href: '/empresa/', texto: 'Empresa', incluye: [] },
+  { href: '/productos/', texto: 'Productos', incluye: ['/living/', '/descanso/', '/hoteleria/'] },
+  { href: '/novedades/', texto: 'Novedades', incluye: [] },
+  { href: '/contacto/', texto: 'Contacto', incluye: [] },
+];
+
+/** Accesos con ícono, a la derecha de la cabecera. Ingresar lleva al portal interno para empleados. */
+export const accesos = {
+  cv: { href: '/trabaja-con-nosotros/', texto: 'Enviar CV' },
+  ingresar: { href: 'https://interno.fronteraliving.com/', texto: 'Ingresar' },
+} as const;
 
 export const contacto = {
   direccion: 'Marcos Nicolini 1435, Parque Industrial',

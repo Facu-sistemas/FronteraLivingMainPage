@@ -1,0 +1,22 @@
+# Reporte de cambios de la web
+
+Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y se aprueba antes de seguir.
+
+## Etapa 1: cabecera e Inicio (28/12/2026) — para revisar
+
+**Hecho**
+- Cabecera: Empresa, Productos, Novedades y Contacto; a la derecha, Enviar CV e Ingresar (interno.fronteraliving.com). Se quitó "Menú".
+- Inicio: portada, quiénes somos, novedades con flechas, productos por categoría y "Estamos acá" reducido a un tercio de pantalla.
+- Se quitaron las dos imágenes grandes de Living y Descanso.
+- Página Empresa: números, fotos de la planta, misión, visión y valores, que antes estaban en el Inicio.
+- Página Productos: categorías y todos los modelos.
+
+**Pendiente**
+- Redes sociales: faltan los links.
+- Foto de un sillón ambientado y foto propia de Hotelería.
+- Animaciones sutiles en textos e imágenes.
+- Forma de cargar contenidos sin tocar archivos.
+- SEO: el sitio está oculto para Google hasta la publicación definitiva.
+
+**Observaciones y aprobación**
+- (completar)

@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import living from '../assets/productos/marea/marea-rinconero-chaise.webp';
+import colchones from '../assets/productos/comfy/comfy-ambiente.webp';
+import hoteleria from '../assets/productos/comfy/comfy-ambiente-manta.webp';
+
+// Categorías de productos: se usan en el Inicio y en /productos/.
+const categorias = [
+  { href: '/living/', nombre: 'Living', foto: living, recorte: true },
+  { href: '/descanso/', nombre: 'Colchones', foto: colchones, recorte: false },
+  { href: '/hoteleria/', nombre: 'Hotelería', foto: hoteleria, recorte: false },
+];
+---
+
+<ul class="categorias" role="list">
+  {categorias.map((c) => (
+    <li>
+      <a href={c.href} class:list={{ recorte: c.recorte }}>
+        <Image src={c.foto} alt="" widths={[400, 640, 960]} sizes="(min-width: 48rem) 33vw, 100vw" loading="lazy" />
+        <span class="nombre">{c.nombre}<small>Ver más</small></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .categorias { display: grid; gap: 1rem; list-style: none; padding: 0; }
+  a { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 0.9rem; overflow: hidden; background: #E2E2E2; color: var(--blanco); text-decoration: none; }
+  a:hover { color: var(--blanco); }
+  a :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .recorte :global(img) { object-fit: contain; padding: 4% 7% 18%; }
+  a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgb(30 30 34 / 0.85)); }
+  .nombre { position: absolute; inset-inline: 1.25rem; inset-block-end: 1rem; z-index: 1; display: grid; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+  small { font-size: 0.85rem; font-weight: 400; }
+  a:hover small { text-decoration: underline; }
+  @media (min-width: 48rem) {
+    .categorias { grid-template-columns: repeat(3, 1fr); }
+    a { aspect-ratio: 4 / 3; }
+  }
+</style>

@@ -1,9 +1,9 @@
 ---
 import logo from '../assets/marca/logo-horizontal.svg?raw';
-import { navegacion, contacto } from '../data/sitio';
+import { navegacion, accesos, contacto } from '../data/sitio';
 
 const ruta = Astro.url.pathname;
-const activo = (href: string) => ruta === href || ruta.startsWith(href);
+const activo = (item: (typeof navegacion)[number]) => [item.href, ...item.incluye].some((h) => ruta.startsWith(h));
 ---
 
 <header class="cabecera">
@@ -12,16 +12,20 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href);
 
     <nav class="nav-escritorio" aria-label="Principal">
       <ul>
-        {navegacion.slice(0, 5).map((item) => (
-          <li><a href={item.href} aria-current={activo(item.href) ? 'page' : undefined}>{item.texto}</a></li>
+        {navegacion.map((item) => (
+          <li><a href={item.href} aria-current={activo(item) ? 'page' : undefined}>{item.texto}</a></li>
         ))}
       </ul>
     </nav>
 
-    <button class="abrir-menu" type="button" aria-expanded="false" aria-controls="menu" data-abrir-menu>
-      <span class="icono-menu" aria-hidden="true"></span>
-      <span>Menú</span>
-    </button>
+    <div class="accesos">
+      <a class="acceso" href={accesos.cv.href}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /><path class="rojo" d="M3 11l9 4 9-4" /></svg><span>{accesos.cv.texto}</span></a>
+      <a class="acceso" href={accesos.ingresar.href} title="Portal de empleados"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path class="rojo" d="M4 21c0-4 3-6.500 8-6.500s8 2.500 8 6.500z" /></svg><span>{accesos.ingresar.texto}</span></a>
+      <!-- Solo en celular y tablet, donde las secciones no entran en la barra -->
+      <button class="abrir-menu" type="button" aria-label="Abrir secciones" aria-expanded="false" aria-controls="menu" data-abrir-menu>
+        <span class="icono-menu" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -29,7 +33,7 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href);
 <dialog id="menu" class="menu" aria-label="Menú">
   <div class="menu-interior contenedor">
     <div class="menu-arriba">
-      <span class="antetitulo">Menú</span>
+      <span></span>
       <button class="cerrar-menu" type="button" autofocus data-cerrar-menu>
         <span aria-hidden="true">✕</span><span class="visualmente-oculto">Cerrar menú</span>
       </button>
@@ -38,13 +42,15 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href);
       <ul class="menu-lista">
         <li><a href="/" aria-current={ruta === '/' ? 'page' : undefined}>Inicio</a></li>
         {navegacion.map((item) => (
-          <li><a href={item.href} aria-current={activo(item.href) ? 'page' : undefined}>{item.texto}</a></li>
+          <li><a href={item.href} aria-current={activo(item) ? 'page' : undefined}>{item.texto}</a></li>
         ))}
       </ul>
     </nav>
     <div class="menu-pie">
       <a href={contacto.telefonos[0].href}>{contacto.telefonos[0].texto}</a>
-      <a href={contacto.rrhh}>Trabajá con nosotros</a>
+      <a href="/garantia/">Garantía</a>
+      <a href={accesos.cv.href}>{accesos.cv.texto}</a>
+      <a href={accesos.ingresar.href}>Ingresar (empleados)</a>
     </div>
   </div>
 </dialog>
@@ -88,6 +94,28 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href);
 
   .nav-escritorio { display: none; }
 
+  .accesos { display: flex; align-items: center; gap: 0.25rem; }
+  .acceso {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    font-size: var(--t-chico);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .acceso svg { inline-size: 1.6rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .acceso .rojo { stroke: var(--rojo); }
+  /* En pantallas chicas queda solo el ícono; el texto sigue para lectores de pantalla */
+  @media (max-width: 63.99rem) {
+    .acceso span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+
   .abrir-menu {
     display: inline-flex;
     align-items: center;
@@ -115,7 +143,9 @@ const activo = (href: string) => ruta === href || ruta.startsWith(href);
   @media (min-width: 64rem) {
     .logo { inline-size: 12rem; }
     .nav-escritorio { display: block; }
-    .nav-escritorio ul { display: flex; gap: clamp(1rem, 2vw, 2rem); list-style: none; padding: 0; }
+    .abrir-menu { display: none; }
+    .accesos { gap: clamp(1rem, 2vw, 2rem); }
+    .nav-escritorio ul { display: flex; gap: clamp(1.25rem, 3vw, 3.5rem); list-style: none; padding: 0; }
     .nav-escritorio a {
       display: block;
       padding-block: 0.5rem;

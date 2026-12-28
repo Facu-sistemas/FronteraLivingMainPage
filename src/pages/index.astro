@@ -1,23 +1,15 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import TarjetaProducto from '../components/TarjetaProducto.astro';
-import TarjetaNovedad from '../components/TarjetaNovedad.astro';
-import GaleriaPlanta from '../components/GaleriaPlanta.astro';
+import CarruselNovedades from '../components/CarruselNovedades.astro';
+import Categorias from '../components/Categorias.astro';
 import SeccionUbicacion from '../components/SeccionUbicacion.astro';
-import { numeros } from '../data/sitio';
 import { getNovedades } from '../lib/novedades';
 import aerea from '../assets/fabrica/aerea-frente.webp';
-import fotoLiving from '../assets/productos/marea/marea-rinconero-chaise.webp';
-import fotoDescanso from '../assets/productos/comfy/comfy-vertical.webp';
 
-// El Inicio es la fábrica: lo que antes era "Nuestra fábrica" (historia, números, misión) vive acá.
-const destacados = (await getCollection('productos', (p) => p.data.destacado)).sort(
-  (a, b) => a.data.seccion.localeCompare(b.data.seccion) * -1 || a.data.orden - b.data.orden,
-);
-const ultimasNovedades = (await getNovedades()).slice(0, 2);
-const valores = ['Compromiso', 'Confianza', 'Responsabilidad', 'Respeto', 'Honestidad', 'Humildad'];
+// Orden del Inicio según la presentación "Cambios páginas web 2026":
+// portada, quiénes somos, novedades, productos por categoría y ubicación.
+const ultimasNovedades = (await getNovedades()).slice(0, 6);
 ---
 
 <Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
@@ -49,99 +41,17 @@ const valores = ['Compromiso', 'Confianza', 'Responsabilidad', 'Respeto', 'Hones
     </div>
   </section>
 
-  <!-- La fábrica en números -->
-  <section class="seccion seccion--oscura numeros-seccion" aria-label="La fábrica en números">
+  <CarruselNovedades novedades={ultimasNovedades} />
+
+  <!-- Productos por categoría -->
+  <section class="seccion productos" aria-labelledby="t-productos">
     <div class="contenedor">
-      <dl class="numeros">
-        {numeros.map((n) => (
-          <div class="numero">
-            <dt>{n.etiqueta}</dt>
-            <dd>{n.valor}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 id="t-productos" class="visualmente-oculto">Productos</h2>
+      <Categorias />
     </div>
   </section>
 
-  <GaleriaPlanta />
-
-  <!-- Dos mundos -->
-  <section class="mundos" aria-label="Living y Descanso">
-    <a class="mundo" href="/living/">
-      <div class="bloque-foto mundo-foto"><Image src={fotoLiving} alt="" widths={[480, 800, 1200]} sizes="(min-width: 48rem) 50vw, 100vw" loading="lazy" /></div>
-      <div class="mundo-texto">
-        <p class="antetitulo">Living</p>
-        <h2>Sillones para la casa de todos los días</h2>
-        <span class="mundo-ir">Ver la Línea Moderna →</span>
-      </div>
-    </a>
-    <a class="mundo mundo--oscuro" href="/descanso/">
-      <div class="bloque-foto bloque-foto--cubrir mundo-foto"><Image src={fotoDescanso} alt="" widths={[480, 800, 1200]} sizes="(min-width: 48rem) 50vw, 100vw" loading="lazy" /></div>
-      <div class="mundo-texto">
-        <p class="antetitulo">Descanso · Natural Soft</p>
-        <h2>Colchones y sommiers</h2>
-        <span class="mundo-ir">Espuma, Soft, Spring y EPS →</span>
-      </div>
-    </a>
-  </section>
-
-  <!-- Últimas novedades: las 2 más nuevas; el resto en /novedades/ -->
-  {ultimasNovedades.length > 0 && (
-    <section class="seccion seccion--gris" aria-labelledby="t-novedades">
-      <div class="contenedor">
-        <div class="novedades-cabeza">
-          <div class="pila" style="--espacio: 1.25rem">
-            <p class="etiqueta">Frontera Living</p>
-            <h2 id="t-novedades" class="titulo-editorial">Últimas <em>novedades.</em></h2>
-          </div>
-          <a class="boton" href="/novedades/">Ver todas</a>
-        </div>
-        <div class="novedades">
-          {ultimasNovedades.map((n) => <TarjetaNovedad novedad={n} />)}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- Misión, visión y valores (manual de marca 2025) -->
-  <section class="seccion" aria-labelledby="t-mision">
-    <div class="contenedor mision-grilla">
-      <div class="pila" style="--espacio: 1.25rem">
-        <p class="etiqueta">Lo que nos mueve</p>
-        <h2 id="t-mision" class="titulo-editorial">Bienestar <em>sin desperdicios.</em></h2>
-      </div>
-      <div class="mision-textos">
-        <div class="pila" style="--espacio: 0.6rem">
-          <h3>Misión</h3>
-          <p>Crear bienestar y espacios confortables a través de una organización sin desperdicios, con productos de diseño y calidad pensados para el usuario.</p>
-        </div>
-        <div class="pila" style="--espacio: 0.6rem">
-          <h3>Visión</h3>
-          <p>Estar en cada hogar del país, ser líderes nacionales por calidad e innovación y ser reconocidos por nuestra trayectoria y diseño.</p>
-        </div>
-      </div>
-    </div>
-    <div class="contenedor">
-      <ul class="valores" aria-label="Valores">
-        {valores.map((v) => <li>{v}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Productos destacados: se deslizan con el dedo -->
-  <section class="seccion seccion--gris" aria-labelledby="t-destacados">
-    <div class="contenedor">
-      <div class="pila encabezado-seccion" style="--espacio: 1.25rem">
-        <p class="etiqueta">Destacados</p>
-        <h2 id="t-destacados" class="titulo-editorial">Lo que estamos <em>fabricando.</em></h2>
-      </div>
-    </div>
-    <ul class="carril" role="list">
-      {destacados.map((producto) => <li><TarjetaProducto producto={producto} /></li>)}
-    </ul>
-  </section>
-
-  <SeccionUbicacion />
+  <SeccionUbicacion compacta />
 </Base>
 
 <style>
@@ -185,66 +95,11 @@ const valores = ['Compromiso', 'Confianza', 'Responsabilidad', 'Respeto', 'Hones
     .nosotros-grilla { grid-template-columns: 1.7fr 1fr; align-items: end; gap: 5rem; }
   }
 
-  /* Números */
-  .numeros-seccion { padding-block: clamp(3rem, 2rem + 4vw, 6rem); }
-  .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--calle); }
-  .numero { display: flex; flex-direction: column-reverse; gap: 0.35rem; }
-  .numero dd { font-size: clamp(2.2rem, 1.4rem + 3vw, 4.5rem); font-weight: 800; line-height: 1; }
-  .numero dt { font-size: var(--t-chico); opacity: 0.85; }
-  @media (min-width: 64rem) { .numeros { grid-template-columns: repeat(4, 1fr); } }
+  .nosotros { padding-block: clamp(3rem, 2rem + 4vw, 6rem); }
+  .productos { padding-block: clamp(2.5rem, 2rem + 2vw, 4rem); background: var(--blanco); }
 
-  /* Dos mundos */
-  .mundos { display: grid; gap: var(--calle); }
-  .mundo { position: relative; display: grid; text-decoration: none; background: var(--gris-claro); overflow: hidden; }
-  .mundo:hover { color: inherit; }
-  .mundo-foto { aspect-ratio: 4 / 3; padding: 6%; background: transparent; }
-  .mundo--oscuro .mundo-foto { padding: 0; }
-  .mundo-texto { display: grid; gap: 0.75rem; padding: 1.75rem var(--margen) 2.5rem; }
-  .mundo--oscuro { background: var(--gris-oscuro); color: var(--blanco); }
-  .mundo--oscuro:hover { color: var(--blanco); }
-  .mundo-ir { font-weight: 600; font-size: var(--t-chico); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rojo); }
-  .mundo--oscuro .mundo-ir { color: var(--blanco); }
-  @media (min-width: 48rem) {
-    .mundos { grid-template-columns: 1fr 1fr; }
-    .mundo { grid-template-rows: auto 1fr; }
+  /* Celular: los botones quedan por encima de la barra fija de abajo */
+  @media (max-width: 63.99rem) {
+    .portada { min-block-size: min(100svh - 4.25rem - var(--barra-inferior), 56rem); padding-block: 4rem 2rem; }
   }
-  @media (min-width: 64rem) and (hover: hover) {
-    .mundos { grid-template-columns: var(--izq, 1fr) var(--der, 1fr); transition: grid-template-columns 0.6s var(--curva); }
-    .mundos:has(.mundo:first-child:hover) { --izq: 1.3fr; }
-    .mundos:has(.mundo:last-child:hover) { --der: 1.3fr; }
-  }
-
-  /* Novedades */
-  .novedades-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-block-end: 2.5rem; }
-  .novedades { display: grid; gap: var(--calle); }
-  @media (min-width: 48rem) { .novedades { grid-template-columns: 1fr 1fr; } }
-
-  /* Misión y valores */
-  .mision-grilla { display: grid; gap: 2.5rem; margin-block-end: 3rem; }
-  .mision-textos { display: grid; gap: 2rem; }
-  .mision-textos h3 { font-size: 0.75rem; letter-spacing: 0.3em; color: var(--rojo); }
-  .mision-textos p { color: var(--texto-suave); line-height: 1.75; }
-  .valores { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--calle); }
-  .valores li { padding: 1.5rem 1.25rem; background: var(--gris-claro); font-weight: 800; text-transform: uppercase; }
-  @media (min-width: 64rem) {
-    .mision-grilla { grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: end; }
-    .valores { grid-template-columns: repeat(6, 1fr); }
-  }
-
-  /* Carril de destacados */
-  .carril {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min(80%, 22rem);
-    gap: var(--calle);
-    list-style: none;
-    padding: 0 var(--margen) 1rem;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: inline mandatory;
-    scroll-padding-inline: var(--margen);
-    scrollbar-width: thin;
-  }
-  .carril li { scroll-snap-align: start; }
-  @media (min-width: 90rem) { .carril { padding-inline: calc((100% - var(--ancho-max)) / 2); } }
 </style>

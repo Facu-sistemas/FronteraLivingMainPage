@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Categorias from '../components/Categorias.astro';
+import TarjetaProducto from '../components/TarjetaProducto.astro';
+
+const todos = (await getCollection('productos')).sort((a, b) => a.data.orden - b.data.orden);
+const grupos = [
+  { titulo: 'Living', items: todos.filter((p) => p.data.seccion === 'living') },
+  { titulo: 'Colchones', items: todos.filter((p) => p.data.seccion === 'descanso') },
+];
+---
+
+<Base titulo="Productos" descripcion="Sillones, sofás, rinconeros, colchones y sommiers fabricados por Frontera Living en San Francisco, Córdoba.">
+  <section class="seccion">
+    <div class="contenedor">
+      <h1 class="titulo">Productos</h1>
+      <Categorias />
+      {grupos.map((g) => (
+        <div class="grupo">
+          <h2>{g.titulo}</h2>
+          <div class="grilla-productos">{g.items.map((producto) => <TarjetaProducto producto={producto} />)}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .seccion { padding-block-start: clamp(2rem, 1rem + 3vw, 4rem); }
+  .titulo { margin-block-end: 2rem; }
+  .grupo { margin-block-start: clamp(3rem, 2rem + 3vw, 5rem); }
+  .grupo h2 { margin-block-end: 1.5rem; }
+  .grilla-productos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+</style>
