@@ -9,7 +9,7 @@ interface Props {
   antetitulo: string;
   titulo: string;
   bajada?: string;
-  /** Foto opcional a la derecha. Sin foto se ve la grilla del isologo. */
+  /** Foto opcional a la derecha. Sin foto se ve el isologo oficial, chico y entero (en celular no: ya está en la cabecera). */
   foto?: ImageMetadata;
   fotoAlt?: string;
   /** cubrir = foto ambientada; contener = producto recortado sobre gris */
@@ -19,19 +19,20 @@ const { antetitulo, titulo, bajada, foto, fotoAlt = '', ajuste = 'contener' } = 
 ---
 
 <section class="encabezado">
-  <div class="contenedor grilla">
+  <div class:list={['contenedor', 'grilla', { 'sin-foto': !foto }]}>
     <div class="texto pila" style="--espacio: 1.25rem">
       <p class="antetitulo">{antetitulo}</p>
       <h1>{titulo}</h1>
       {bajada && <p class="bajada">{bajada}</p>}
       <slot />
     </div>
-    <div class:list={['visual', `visual--${foto ? ajuste : 'grilla'}`]}>
-      <div class="motivo" aria-hidden="true" set:html={isologo} />
-      {foto && (
+    {!foto && <div class="isologo" aria-hidden="true" set:html={isologoSvg} />}
+    {foto && (
+      <div class:list={['visual', `visual--${ajuste}`]}>
+        <div class="motivo" aria-hidden="true" set:html={isologo} />
         <Image src={foto} alt={fotoAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 64rem) 50vw, 100vw" fetchpriority="high" loading="eager" />
-      )}
-    </div>
+      </div>
+    )}
   </div>
 </section>
 
@@ -52,10 +53,8 @@ const { antetitulo, titulo, bajada, foto, fotoAlt = '', ajuste = 'contener' } = 
   .motivo { position: absolute; inset: -10%; color: #E2E2E2; }
   .motivo :global(svg) { inline-size: 100%; block-size: 100%; }
   .motivo :global(path) { fill: currentColor; }
-  /* Sin foto: un único bloque en rojo, como en el logo */
-  .visual--grilla .motivo :global(path:nth-of-type(1)) { fill: var(--rojo); }
-  .visual--grilla { aspect-ratio: 16 / 9; background: var(--blanco); }
-  .visual--grilla .motivo { inset: 0; color: var(--gris-claro); }
+  .isologo { display: none; }
+  .isologo :global(svg) { display: block; inline-size: 100%; block-size: auto; }
 
   .visual > :global(img) { position: relative; }
   .visual--contener > :global(img) { inline-size: 88%; block-size: auto; }
@@ -64,6 +63,8 @@ const { antetitulo, titulo, bajada, foto, fotoAlt = '', ajuste = 'contener' } = 
 
   @media (min-width: 64rem) {
     .grilla { grid-template-columns: 1fr 1fr; gap: 4rem; }
-    .visual, .visual--grilla { aspect-ratio: 5 / 4; }
+    .visual { aspect-ratio: 5 / 4; }
+    .sin-foto { grid-template-columns: 1fr auto; }
+    .isologo { display: block; inline-size: 13rem; }
   }
 </style>
