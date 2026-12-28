@@ -1,5 +1,6 @@
 ---
-# EJEMPLO: novedad ficticia para mostrar el diseño. Reemplazar o borrar antes de publicar.
+# EJEMPLO: novedad ficticia para mostrar el diseño. Con `ejemplo: true` no sale en la versión oficial.
+ejemplo: true
 titulo: El Eclipse se viste de pana azul
 fecha: 2026-12-18
 resumen: Sumamos un color intenso a uno de nuestros sofás de líneas rectas, con patas metálicas que lo hacen más liviano.

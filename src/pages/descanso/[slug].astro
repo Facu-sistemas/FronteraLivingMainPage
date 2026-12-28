@@ -12,6 +12,11 @@ export async function getStaticPaths() {
 const { producto } = Astro.props as { producto: CollectionEntry<'productos'> };
 ---
 
-<Base titulo={producto.data.nombre} descripcion={`${producto.data.nombre}: ${producto.data.resumen}`}>
+<Base
+  titulo={`${producto.data.nombre}: ${producto.data.tipo.toLowerCase()}`}
+  descripcion={`${producto.data.nombre}, de Frontera Living. ${producto.data.resumen} Fabricado en San Francisco, Córdoba.`}
+  imagen={producto.data.portada}
+  ruta={[{ nombre: 'Productos', href: '/productos/' }, { nombre: 'Colchones', href: '/descanso/' }]}
+>
   <FichaProducto producto={producto} />
 </Base>

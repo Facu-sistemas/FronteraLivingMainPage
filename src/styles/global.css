@@ -48,8 +48,6 @@
     /* Movimiento */
     --curva: cubic-bezier(0.22, 1, 0.36, 1); /* ≈ expo.out */
     --rapido: 0.25s;
-
-    --barra-inferior: 0px;
   }
 }
 
@@ -68,7 +66,6 @@
     display: flex;
     flex-direction: column;
     -webkit-font-smoothing: antialiased;
-    padding-block-end: var(--barra-inferior);
   }
   main { flex: 1; view-transition-name: contenido; }
 
@@ -254,7 +251,7 @@ html { scrollbar-gutter: stable; }
 }
 
 /* Transiciones entre páginas (mejora progresiva; sin JS).
-   Solo se anima el contenido: la cabecera y la barra inferior quedan quietas. */
+   Solo se anima el contenido: la cabecera queda quieta. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root),
@@ -264,9 +261,7 @@ html { scrollbar-gutter: stable; }
   ::view-transition-old(contenido) { animation: 0.3s ease-in both salir; }
   ::view-transition-new(contenido) { animation: 0.6s var(--curva) 0.1s both entrar; }
   ::view-transition-group(cabecera),
-  ::view-transition-group(barra),
-  ::view-transition-old(cabecera), ::view-transition-new(cabecera),
-  ::view-transition-old(barra), ::view-transition-new(barra) { animation: none; }
+  ::view-transition-old(cabecera), ::view-transition-new(cabecera) { animation: none; }
   @keyframes salir { to { opacity: 0; } }
   @keyframes entrar { from { opacity: 0; translate: 0 24px; } }
 }

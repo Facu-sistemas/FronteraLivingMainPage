@@ -39,6 +39,8 @@ const novedades = defineCollection({
       ajuste: z.enum(['cubrir', 'contener']).default('cubrir'),
       /** true = no se publica (para dejar una novedad a medio escribir). */
       borrador: z.boolean().default(false),
+      /** true = novedad inventada para mostrar el diseño: se ve en prueba y nunca sale en la versión oficial. */
+      ejemplo: z.boolean().default(false),
     }),
 });
 

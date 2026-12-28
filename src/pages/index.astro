@@ -16,7 +16,7 @@ const fijaCelular = await getImage({ src: fabricaCelular, width: 608, format: 'w
 const fijaEscritorio = await getImage({ src: fabrica, width: 1600, format: 'webp' });
 ---
 
-<Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
+<Base titulo="Fábrica de sillones y colchones en San Francisco, Córdoba" descripcion="Fábrica de sillones, sofás, rinconeros y colchones Natural Soft en San Francisco, Córdoba. Más de 45 años fabricando living. Conocé los productos y las novedades.">
   <!-- Portada: video corto de la fábrica desde el aire, con el cartel siempre a la vista -->
   <section class="portada" aria-labelledby="t-portada">
     <picture>
@@ -29,8 +29,7 @@ const fijaEscritorio = await getImage({ src: fabrica, width: 1600, format: 'webp
       <h1 id="t-portada" class="titulo-hero">Hacemos el lugar donde <em>descansás.</em></h1>
       <p class="bajada">Más de 45 años fabricando sillones en San Francisco, Córdoba. Desde 2010, también colchones Natural Soft.</p>
       <div class="botones">
-        <a class="boton boton--rojo" href="/living/">Ver living</a>
-        <a class="boton boton--claro" href="/descanso/">Ver colchones</a>
+        <a class="boton boton--rojo" href="/productos/">Ver productos</a>
       </div>
     </div>
     <button class="pausa" type="button" hidden data-pausa>Pausar video</button>
@@ -138,14 +137,12 @@ const fijaEscritorio = await getImage({ src: fabrica, width: 1600, format: 'webp
   }
   .portada .boton { white-space: nowrap; }
   @media (max-width: 63.99rem) {
-    /* Los botones tienen que quedar por encima de la barra fija de abajo */
-    .portada { min-block-size: min(100svh - 4.25rem - var(--barra-inferior), 56rem); padding-block: 4.5rem 2rem; }
+    .portada { min-block-size: min(100svh - 4.25rem, 56rem); padding-block: 4.5rem 2rem; }
   }
   @media (max-width: 29.99rem) {
-    .portada .botones { display: grid; grid-template-columns: 1fr 1fr; }
+    .portada .botones { display: grid; }
     .portada .etiqueta { letter-spacing: 0.2em; }
     .portada .etiqueta::after { display: none; }
-    .portada .boton { padding-inline: 0.5rem; font-size: 0.85rem; letter-spacing: 0.02em; }
   }
   @media (min-width: 64rem) {
     /* El texto va a la izquierda: se oscurece ese lado y el video queda limpio a la derecha */

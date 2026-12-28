@@ -57,3 +57,9 @@ Para volver a la versión sin animaciones: `git switch cambios-presentacion`.
 - Portada: el video ahora muestra solo la fábrica desde el aire, con el cartel siempre a la vista y sin personas (toma DJI_0991, de 9 a 20,5 s, en loop con fundido). El anterior queda en el commit 00b7be6.
 - Animaciones en el resto de las páginas (`src/scripts/animaciones-paginas.ts`): títulos, fotos que se destapan y tarjetas que suben. Empresa: los números cuentan hasta su valor. Colchones: el colchón llega cerrado y se abre en capas. Contacto: "acá." cae como el marcador. Páginas con isologo: se arma bloque por bloque.
 - Arreglo: en celular, "Trabajá con nosotros" se pasaba 35 px de ancho por el campo del CV.
+
+### Botones y SEO (28/12/2026)
+
+- Celular: se saca la barra fija "Contacto / Llamar". Portada: un solo botón rojo "Ver productos".
+- SEO: títulos y descripciones por página, foto al compartir el link, datos de la empresa para Google (schema.org), ruta de navegación, `sitemap.xml`, `robots.txt` y redirección de www a sin www.
+- `npm run build:oficial` arma la versión para fronteraliving.com: visible en Google (Lighthouse SEO 100) y sin las novedades de ejemplo. La de prueba sigue bloqueada a propósito, por eso ahí marca 66.

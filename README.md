@@ -29,4 +29,4 @@ El formulario de `/trabaja-con-nosotros/` manda los datos al tablero interno (`P
 `npm run build` y subir el **contenido** de `dist/` (incluido `.htaccess`) a la carpeta del dominio en cPanel:
 
 - Revisión: `/home/frontera/prueba.fronteraliving.com/`
-- Producción (cuando se apruebe): `public_html` — antes, sacar el `noindex` de `src/layouts/Base.astro` y cambiar `site` en `astro.config.mjs`.
+- Producción (cuando se apruebe): `public_html` — compilar con `npm run build:oficial`: usa fronteraliving.com, deja que Google la muestre y no publica las novedades marcadas `ejemplo: true`.

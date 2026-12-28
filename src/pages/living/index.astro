@@ -9,7 +9,7 @@ const living = (await getCollection('productos', (p) => p.data.seccion === 'livi
 const moderna = living.filter((p) => p.data.linea === 'moderna');
 ---
 
-<Base titulo="Living" descripcion="Sillones, sofás, rinconeros y butacones de la Línea Moderna, fabricados en San Francisco, Córdoba.">
+<Base titulo="Sillones, sofás y rinconeros" ruta={[{ nombre: 'Productos', href: '/productos/' }]} imagen={portada} descripcion="Sillones, sofás, rinconeros y butacones de la Línea Moderna, fabricados en San Francisco, Córdoba.">
   <EncabezadoPagina
     antetitulo="Living"
     titulo="Sillones hechos en fábrica propia"

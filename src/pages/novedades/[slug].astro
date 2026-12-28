@@ -14,7 +14,7 @@ const { Content } = await render(novedad);
 const d = novedad.data;
 ---
 
-<Base titulo={d.titulo} descripcion={d.resumen}>
+<Base titulo={d.titulo} descripcion={d.resumen} imagen={d.imagen} fecha={d.fecha} ruta={[{ nombre: 'Novedades', href: '/novedades/' }]}>
   <article class="nota">
     <header class="contenedor cabeza pila" style="--espacio: 1.25rem">
       <nav class="migas" aria-label="Ubicación"><a href="/novedades/">Novedades</a></nav>

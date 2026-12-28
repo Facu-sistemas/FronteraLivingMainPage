@@ -10,6 +10,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Una sola dirección, sin www: si no, Google ve el sitio repetido
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
   # URLs del sitio viejo (PHP) → equivalentes nuevos, para no perder lo indexado.
   RewriteRule ^contenidos/empresa.*$ /empresa/ [NC,R=301,L]
   RewriteRule ^contenidos/linea-hotelera.*$ /hoteleria/ [NC,R=301,L]

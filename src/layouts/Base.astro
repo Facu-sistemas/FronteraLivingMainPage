@@ -6,18 +6,61 @@ import '@fontsource/poppins/latin-800.css';
 import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
-import BarraInferior from '../components/BarraInferior.astro';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import fabrica from '../assets/fabrica/portada-fabrica.jpg';
+import { contacto } from '../data/sitio';
+import { esOficial } from '../lib/oficial';
 
 interface Props {
   titulo: string;
   descripcion: string;
-  /** Oculta la barra fija de "Dónde comprar" (por ejemplo, en la propia página de Dónde comprar). */
-  sinBarra?: boolean;
+  /** Foto que se ve al compartir el link (WhatsApp, Facebook…). Sin foto va la fábrica con el cartel. */
+  imagen?: ImageMetadata;
+  /** Páginas de arriba en el orden del sitio, para la ruta que muestra Google: Productos > Living > Marea. */
+  ruta?: { nombre: string; href: string }[];
+  /** Si es una novedad, su fecha. */
+  fecha?: Date;
+  /** Nunca mostrar en buscadores (por ejemplo, la página de error). */
+  sinIndexar?: boolean;
 }
 
-const { titulo, descripcion, sinBarra = false } = Astro.props;
-const tituloCompleto = titulo === 'Inicio' ? 'Frontera Living — Fabricamos living y descanso' : `${titulo} | Frontera Living`;
-const canonica = new URL(Astro.url.pathname, Astro.site);
+const { titulo, descripcion, imagen, ruta = [], fecha, sinIndexar = false } = Astro.props;
+const esInicio = Astro.url.pathname === '/';
+const tituloCompleto = esInicio ? `Frontera Living | ${titulo}` : `${titulo} | Frontera Living`;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const absoluta = (camino: string) => new URL(camino, Astro.site).href;
+const compartir = await getImage({ src: imagen ?? fabrica, width: 1200, height: 630, fit: imagen ? 'contain' : 'cover', background: '#EDEDED', format: 'jpg' });
+const foto = absoluta(compartir.src);
+
+// Datos para buscadores (schema.org): quién es la empresa, dónde está y en qué parte del sitio se está.
+const empresa = { '@id': absoluta('/#empresa') };
+const datos: Record<string, unknown>[] = [];
+if (esInicio || Astro.url.pathname.startsWith('/contacto')) {
+  datos.push({
+    '@type': ['Organization', 'LocalBusiness'],
+    ...empresa,
+    name: 'Frontera Living',
+    description: 'Fábrica de juegos de living y colchones Natural Soft.',
+    url: absoluta('/'),
+    logo: absoluta('/logo.png'),
+    image: absoluta(compartir.src),
+    telephone: contacto.telefonos[0].href.replace('tel:', ''),
+    address: { '@type': 'PostalAddress', streetAddress: contacto.direccion, addressLocality: 'San Francisco', addressRegion: 'Córdoba', addressCountry: 'AR' },
+    geo: { '@type': 'GeoCoordinates', latitude: contacto.coordenadas[0], longitude: contacto.coordenadas[1] },
+    hasMap: contacto.mapa,
+    brand: { '@type': 'Brand', name: 'Natural Soft' },
+  });
+}
+if (esInicio) datos.push({ '@type': 'WebSite', name: 'Frontera Living', url: absoluta('/'), inLanguage: 'es-AR', publisher: empresa });
+else if (!sinIndexar) {
+  datos.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ nombre: 'Inicio', href: '/' }, ...ruta, { nombre: titulo, href: Astro.url.pathname }].map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.nombre, item: absoluta(r.href) })),
+  });
+}
+if (fecha) datos.push({ '@type': 'NewsArticle', headline: titulo, description: descripcion, datePublished: fecha.toISOString(), image: [foto], mainEntityOfPage: canonica, publisher: { ...empresa, '@type': 'Organization', name: 'Frontera Living' }, author: { '@type': 'Organization', name: 'Frontera Living', url: absoluta('/') } });
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': datos }).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -30,14 +73,19 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonica} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#4A4A4E" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={fecha ? 'article' : 'website'} />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="Frontera Living" />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
-    <!-- Mientras está en revisión, que Google no indexe prueba.fronteraliving.com -->
-    <meta name="robots" content="noindex, nofollow" />
+    <meta property="og:image" content={foto} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Solo la versión oficial (npm run build:oficial) aparece en Google; la de prueba queda siempre bloqueada -->
+    <meta name="robots" content={esOficial && !sinIndexar ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
+    {datos.length > 0 && <script is:inline type="application/ld+json" set:html={json} />}
     <!-- Marca que habrá animación antes de pintar, para que el título no se vea un instante y desaparezca -->
     <script is:inline>if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('anima');</script>
     <slot name="head" />
@@ -49,7 +97,6 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Pie />
-    {!sinBarra && <BarraInferior />}
   </body>
 </html>
 
