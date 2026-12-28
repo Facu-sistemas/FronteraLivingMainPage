@@ -50,3 +50,9 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 - Con "reducir movimiento" activado no se carga ninguna animación.
 
 Para volver a la versión sin animaciones: `git switch cambios-presentacion`.
+
+### Se suma en la misma rama (28/12/2026)
+
+- Portada: el video ahora muestra solo la fábrica desde el aire, con el cartel siempre a la vista y sin personas (toma DJI_0991, de 9 a 20,5 s, en loop con fundido). El anterior queda en el commit 00b7be6.
+- Animaciones en el resto de las páginas (`src/scripts/animaciones-paginas.ts`): títulos, fotos que se destapan y tarjetas que suben. Empresa: los números cuentan hasta su valor. Colchones: el colchón llega cerrado y se abre en capas. Contacto: "acá." cae como el marcador. Páginas con isologo: se arma bloque por bloque.
+- Arreglo: en celular, "Trabajá con nosotros" se pasaba 35 px de ancho por el campo del CV.

@@ -5,28 +5,25 @@ import CarruselNovedades from '../components/CarruselNovedades.astro';
 import Categorias from '../components/Categorias.astro';
 import SeccionUbicacion from '../components/SeccionUbicacion.astro';
 import { getNovedades } from '../lib/novedades';
-import planta from '../assets/fabrica/portada-planta.jpg';
-import costuraCelular from '../assets/fabrica/portada-costura.jpg';
+import fabrica from '../assets/fabrica/portada-fabrica.jpg';
+import fabricaCelular from '../assets/fabrica/portada-fabrica-celular.jpg';
 
 // Orden del Inicio según la presentación "Cambios páginas web 2026":
 // portada, quiénes somos, novedades, productos por categoría y ubicación.
 const ultimasNovedades = (await getNovedades()).slice(0, 6);
 // La foto fija de la portada es el primer cuadro del video: el cambio de una a otro no se nota.
-const fijaCelular = await getImage({ src: costuraCelular, width: 720, format: 'webp' });
-const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp' });
+const fijaCelular = await getImage({ src: fabricaCelular, width: 608, format: 'webp' });
+const fijaEscritorio = await getImage({ src: fabrica, width: 1600, format: 'webp' });
 ---
 
 <Base titulo="Inicio" descripcion="Frontera Living fabrica y comercializa juegos de living y colchones Natural Soft desde San Francisco, Córdoba. Más de 45 años de trayectoria.">
-  <!-- Marca que habrá animación antes de pintar, para que el título no se vea un instante y desaparezca -->
-  <script is:inline slot="head">if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('anima');</script>
-
-  <!-- Portada: video corto con tomas propias de la planta -->
+  <!-- Portada: video corto de la fábrica desde el aire, con el cartel siempre a la vista -->
   <section class="portada" aria-labelledby="t-portada">
     <picture>
       <source media="(min-width: 48rem)" srcset={fijaEscritorio.src} />
-      <img class="portada-foto" src={fijaCelular.src} width="720" height="900" alt="Producción en la planta de Frontera Living, San Francisco, Córdoba" fetchpriority="high" />
+      <img class="portada-foto" src={fijaCelular.src} width="608" height="964" alt="Vista aérea de la fábrica de Frontera Living, con el cartel en el frente" fetchpriority="high" />
     </picture>
-    <video class="portada-foto portada-video" muted loop playsinline preload="none" aria-hidden="true" data-celular="/video/portada-celular.mp4" data-escritorio="/video/portada.mp4"></video>
+    <video class="portada-foto portada-video" muted loop playsinline preload="none" aria-hidden="true" data-celular="/video/fabrica-celular.mp4" data-escritorio="/video/fabrica.mp4"></video>
     <div class="contenedor portada-texto pila" style="--espacio: 1.5rem">
       <p class="etiqueta etiqueta--clara">Fábrica de living y descanso</p>
       <h1 id="t-portada" class="titulo-hero">Hacemos el lugar donde <em>descansás.</em></h1>
@@ -67,8 +64,6 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
 </Base>
 
 <script>
-  if (document.documentElement.classList.contains('anima')) import('../scripts/animaciones-inicio').then((m) => m.iniciar());
-
   // El video se pide después de la foto, y no se pide si la persona prefiere menos movimiento o ahorra datos.
   const video = document.querySelector<HTMLVideoElement>('.portada-video');
   const pausa = document.querySelector<HTMLButtonElement>('[data-pausa]');
@@ -94,8 +89,6 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
   /* Espera a la animación de entrada. Si el script no llega, a los 2,5 s el texto aparece igual. */
   :global(html.anima:not(.anima-lista)) .portada-texto { animation: esperar 2.5s step-end both; }
   @keyframes esperar { from { opacity: 0; } to { opacity: 1; } }
-  /* Aire para que la máscara de SplitText no corte acentos ni la "g" */
-  :global(.palabra-mask) { padding-block: 0.16em; margin-block: -0.16em; }
 
   /* Portada a pantalla completa con la foto aérea */
   .portada {
@@ -114,6 +107,7 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: 100% 50%; /* el cartel está a la derecha: si se recorta, que sea del otro lado */
     z-index: -2;
   }
   .portada::before {
@@ -122,6 +116,12 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
     inset: 0;
     z-index: -1;
     background: linear-gradient(to top, rgb(30 30 34 / 0.92), rgb(30 30 34 / 0.75) 65%, rgb(30 30 34 / 0.25));
+  }
+  @media (max-width: 47.99rem) {
+    /* Celular: el video sube para que el cartel quede por encima del texto, y se oscurece solo abajo */
+    .portada { background: rgb(30 30 34); }
+    .portada :global(.portada-foto) { inset-block-start: -14%; }
+    .portada::before { background: linear-gradient(to top, rgb(30 30 34) 16%, rgb(30 30 34 / 0.8) 55%, rgb(30 30 34 / 0.15) 78%); }
   }
   .portada-video { opacity: 0; transition: opacity 0.4s; }
   .portada-video.listo { opacity: 1; }

@@ -38,6 +38,8 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonica} />
     <!-- Mientras está en revisión, que Google no indexe prueba.fronteraliving.com -->
     <meta name="robots" content="noindex, nofollow" />
+    <!-- Marca que habrá animación antes de pintar, para que el título no se vea un instante y desaparezca -->
+    <script is:inline>if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('anima');</script>
     <slot name="head" />
   </head>
   <body>
@@ -50,6 +52,14 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     {!sinBarra && <BarraInferior />}
   </body>
 </html>
+
+<script>
+  // GSAP se descarga solo si se va a animar. Si falla, el contenido se ve igual (ver "esperar-animacion" en global.css).
+  if (document.documentElement.classList.contains('anima')) {
+    const animaciones = document.querySelector('.portada') ? import('../scripts/animaciones-inicio') : import('../scripts/animaciones-paginas');
+    animaciones.then((m) => m.iniciar()).catch(() => document.documentElement.classList.add('anima-lista'));
+  }
+</script>
 
 <style>
   .saltar {

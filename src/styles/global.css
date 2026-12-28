@@ -270,3 +270,12 @@ html { scrollbar-gutter: stable; }
   @keyframes salir { to { opacity: 0; } }
   @keyframes entrar { from { opacity: 0; translate: 0 24px; } }
 }
+
+/* Animaciones (src/scripts/animaciones-*.ts). Lo que entra animado al abrir espera al script;
+   si no llega, a los 2,5 s aparece igual. */
+html.anima:not(.anima-lista) :is(main :has(> h1), .encabezado .visual, .encabezado .isologo, .ficha .principal, .nota .foto) {
+  animation: esperar-animacion 2.5s step-end both;
+}
+@keyframes esperar-animacion { from { opacity: 0; } to { opacity: 1; } }
+/* Aire para que la máscara de SplitText no corte acentos ni la "g" */
+.palabra-mask { padding-block: 0.16em; margin-block: -0.16em; }
