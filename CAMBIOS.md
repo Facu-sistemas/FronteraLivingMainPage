@@ -32,3 +32,11 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 
 **Observaciones y aprobación**
 - (completar)
+
+## Publicaciones en prueba.fronteraliving.com
+
+| Fecha | Versión | Respaldo de lo anterior |
+|---|---|---|
+| 28/12/2026 | rama `cambios-presentacion`, commit 335c583 | `/home/frontera/respaldo-prueba-2026-12-28.zip` (cPanel) |
+
+**Para volver atrás:** en el Administrador de archivos de cPanel, extraer el zip de respaldo con destino `/home/frontera/` (ya trae adentro la carpeta `prueba.fronteraliving.com`) y aceptar que reemplace. Las carpetas nuevas (`empresa`, `productos`, `video`) quedan sin enlazar y se pueden borrar. La web oficial (`public_html`) no se tocó.
