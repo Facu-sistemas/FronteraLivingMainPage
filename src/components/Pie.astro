@@ -8,8 +8,9 @@ const anio = new Date().getFullYear();
 <footer class="pie">
   <div class="contenedor fila">
     <div class="marca">
+      <!-- Composición del manual (pág. 9): la frase va arriba del logo, en minúsculas y a todo su ancho -->
+      <svg class="fabrica" viewBox="0 0 517 42" role="img" aria-label="fabrica y comercializa"><text x="0" y="30" textLength="517">fabrica y comercializa</text></svg>
       <a class="logo" href="/" aria-label="Frontera Living, ir al inicio" set:html={logo} />
-      <p class="fabrica">Fabrica y comercializa</p>
     </div>
     <nav aria-label="Pie">
       <ul class="links">
@@ -30,10 +31,10 @@ const anio = new Date().getFullYear();
 <style>
   .pie { background: var(--gris-claro); padding-block: 2.5rem 1rem; font-size: var(--t-chico); }
   .fila { display: grid; gap: 1.5rem; align-items: center; }
-  .marca { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-  .logo { display: block; inline-size: 8.5rem; }
+  .marca { inline-size: 10rem; }
+  .logo { display: block; }
   .logo :global(svg) { inline-size: 100%; block-size: auto; }
-  .fabrica { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
+  .fabrica { display: block; inline-size: 100%; block-size: auto; font-size: 36px; fill: var(--gris-oscuro); }
   .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
   .links a, address a { display: inline-block; padding-block: 0.4rem; text-decoration: none; }
   .links a:hover, address a:hover { text-decoration: underline; text-decoration-color: var(--rojo); }
