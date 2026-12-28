@@ -64,3 +64,4 @@ Para volver a la versión sin animaciones: `git switch cambios-presentacion`.
 - Celular: se saca la barra fija "Contacto / Llamar". Portada: un solo botón rojo "Ver productos".
 - SEO: títulos y descripciones por página, foto al compartir el link, datos de la empresa para Google (schema.org), ruta de navegación, `sitemap.xml`, `robots.txt` y redirección de www a sin www.
 - `npm run build:oficial` arma la versión para fronteraliving.com: visible en Google (Lighthouse SEO 100) y sin las novedades de ejemplo. La de prueba sigue bloqueada a propósito, por eso ahí marca 66.
+- Se borra la página de Hotelería. `/hoteleria/` y la dirección de la web vieja (`/contenidos/linea-hotelera`) llevan a Productos.

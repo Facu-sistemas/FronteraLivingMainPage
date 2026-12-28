@@ -16,7 +16,8 @@ ErrorDocument 404 /404.html
 
   # URLs del sitio viejo (PHP) → equivalentes nuevos, para no perder lo indexado.
   RewriteRule ^contenidos/empresa.*$ /empresa/ [NC,R=301,L]
-  RewriteRule ^contenidos/linea-hotelera.*$ /hoteleria/ [NC,R=301,L]
+  RewriteRule ^contenidos/linea-hotelera.*$ /productos/ [NC,R=301,L]
+  RewriteRule ^hoteleria(/.*)?$ /productos/ [NC,R=301,L]
   RewriteRule ^productos/linea-moderna.*$ /living/ [NC,R=301,L]
   RewriteRule ^productos/linea-clasica.*$ /living/ [NC,R=301,L]
   RewriteRule ^productos/division-colchones.*$ /descanso/ [NC,R=301,L]

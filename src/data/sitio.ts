@@ -5,7 +5,7 @@
 // Orden pedido en la presentación "Cambios páginas web 2026".
 export const navegacion = [
   { href: '/empresa/', texto: 'Empresa', incluye: [] },
-  { href: '/productos/', texto: 'Productos', incluye: ['/living/', '/descanso/', '/hoteleria/'] },
+  { href: '/productos/', texto: 'Productos', incluye: ['/living/', '/descanso/'] },
   { href: '/novedades/', texto: 'Novedades', incluye: [] },
   { href: '/contacto/', texto: 'Contacto', incluye: [] },
 ];

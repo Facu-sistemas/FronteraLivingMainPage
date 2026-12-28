@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getNovedades } from '../lib/novedades';
 
-// Lista de páginas para Google. Los productos y las novedades se suman solos. Hotelería no va: hoy no está en el menú.
+// Lista de páginas para Google. Los productos y las novedades se suman solos.
 const fijas = ['/', '/empresa/', '/productos/', '/living/', '/descanso/', '/novedades/', '/contacto/', '/trabaja-con-nosotros/'];
 
 export const GET: APIRoute = async ({ site }) => {
