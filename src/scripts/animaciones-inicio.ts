@@ -16,11 +16,9 @@ export async function iniciar() {
       if (!movimiento) return;
       salidaPortada(ancha);
       nosotros();
-      const limpiar = recorrido(ancha);
       novedades(ancha);
       productos();
       ubicacion();
-      return limpiar;
     },
   );
 }
@@ -59,101 +57,6 @@ function nosotros() {
     ease: 'none',
     scrollTrigger: { trigger: '#t-nosotros', start: 'top 82%', end: 'bottom 48%', scrub: 0.4 },
   });
-}
-
-/** El carril de fotos avanza y la aguja va cosiendo. En escritorio manda el scroll de la página; en celular, el dedo. */
-function recorrido(ancha: boolean) {
-  const seccion = document.querySelector<HTMLElement>('[data-recorrido]')!;
-  const uno = <T extends Element>(s: string) => seccion.querySelector<T & HTMLElement>(s)!;
-  const quieto = uno('[data-quieto]');
-  const ventana = uno('[data-ventana]');
-  const carril = uno('[data-carril]');
-  const costura = uno('[data-costura]');
-  const hilo = uno<SVGElement>('[data-hilo]');
-  const trazo = hilo.querySelector('path')!;
-  const aguja = uno<SVGElement>('[data-aguja]');
-  const fotos = gsap.utils.toArray<HTMLElement>('.paso:not(.final) .foto img', seccion);
-
-  const ONDA = 150;
-  let largo = 0, medio = 0, alto = 0, desde = 0, hasta = 0;
-  const y = (x: number) => medio + alto * Math.sin(x / ONDA);
-  const medir = () => {
-    largo = carril.scrollWidth;
-    medio = costura.clientHeight / 2;
-    alto = costura.clientHeight * 0.2;
-    const margen = parseFloat(getComputedStyle(carril).paddingInlineStart);
-    // Arranca con unas puntadas ya dadas y termina justo debajo del sillón
-    desde = margen + window.innerWidth * 0.12;
-    hasta = largo - margen - 72;
-    let d = `M0 ${y(0).toFixed(1)}`;
-    for (let x = 12; x <= largo; x += 12) d += `L${x} ${y(x).toFixed(1)}`;
-    trazo.setAttribute('d', d);
-  };
-  const moverAguja = gsap.quickSetter(aguja, 'css') as (v: gsap.TweenVars) => void;
-  const coser = (p: number) => {
-    const x = desde + (hasta - desde) * p;
-    hilo.style.clipPath = `inset(0 ${largo - x}px 0 0)`;
-    moverAguja({ x, y: y(x), rotation: (Math.atan((alto / ONDA) * Math.cos(x / ONDA)) * 180) / Math.PI });
-  };
-
-  gsap.set(aguja, { autoAlpha: 1 });
-  medir();
-  coser(0);
-
-  if (!ancha) {
-    const alDeslizar = () => coser(ventana.scrollLeft / Math.max(1, ventana.scrollWidth - ventana.clientWidth));
-    const alMedir = () => { medir(); alDeslizar(); };
-    ventana.addEventListener('scroll', alDeslizar, { passive: true });
-    ScrollTrigger.addEventListener('refresh', alMedir);
-    alMedir();
-    return () => {
-      ventana.removeEventListener('scroll', alDeslizar);
-      ScrollTrigger.removeEventListener('refresh', alMedir);
-      hilo.style.clipPath = '';
-    };
-  }
-
-  seccion.classList.add('andando');
-  ventana.scrollLeft = 0;
-  ventana.removeAttribute('tabindex'); // ya no es un carril que se deslice con el teclado
-  const distancia = () => Math.max(0, carril.scrollWidth - document.documentElement.clientWidth);
-  const PAUSA = 0.1; // al final el sillón se queda un momento antes de seguir bajando
-  const tramo = () => distancia() * (1 + PAUSA);
-  const estirar = () => { seccion.style.blockSize = `${quieto.offsetHeight + tramo()}px`; };
-  estirar();
-  ScrollTrigger.addEventListener('refreshInit', estirar);
-
-  const avance = { p: 0 };
-  const tl = gsap.timeline({
-    defaults: { ease: 'none', duration: 1 },
-    scrollTrigger: {
-      trigger: seccion,
-      start: 'top top+=68',
-      end: () => `+=${tramo()}`,
-      scrub: 0.5,
-      invalidateOnRefresh: true,
-      onRefresh: () => { medir(); coser(avance.p); },
-    },
-  });
-  tl.to(carril, { x: () => -distancia() }, 0)
-    .to(avance, { p: 1, onUpdate: () => coser(avance.p) }, 0)
-    .fromTo(fotos, { scale: 1.14, xPercent: -5 }, { scale: 1.14, xPercent: 5 }, 0)
-    .from('[data-sillon] img', { y: -46, autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, 0.7)
-    .to({}, { duration: PAUSA }, 1);
-
-  // Si se llega al link con el teclado, la página baja hasta el final del recorrido
-  const alFoco = () => window.scrollTo({ top: tl.scrollTrigger!.end, behavior: 'instant' });
-  const link = seccion.querySelector('.final a')!;
-  link.addEventListener('focus', alFoco);
-
-  return () => {
-    link.removeEventListener('focus', alFoco);
-    ScrollTrigger.removeEventListener('refreshInit', estirar);
-    seccion.classList.remove('andando');
-    seccion.style.blockSize = '';
-    hilo.style.clipPath = '';
-    ventana.setAttribute('tabindex', '0');
-  };
 }
 
 const alEntrar = (trigger: string, start = 'top 78%') => ({ trigger, start, once: true });

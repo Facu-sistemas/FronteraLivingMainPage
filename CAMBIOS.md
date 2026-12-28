@@ -45,7 +45,7 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 
 - Portada: entrada del título y, al bajar, el video se enmarca.
 - Quiénes somos: el título se va llenando de color al leerlo.
-- Sección nueva "De la madera al living": seis fotos de la planta y el Marea, unidas por una costura roja que avanza con el scroll (en celular, con el dedo). No está en la presentación: falta aprobarla.
+- Se probó una sección "De la madera al living" con desplazamiento horizontal y se sacó: los usuarios se pierden y no se quieren secciones nuevas en el Inicio. Queda en el commit 51cf4de.
 - Novedades, productos y ubicación: una entrada corta, una sola vez.
 - Con "reducir movimiento" activado no se carga ninguna animación.
 

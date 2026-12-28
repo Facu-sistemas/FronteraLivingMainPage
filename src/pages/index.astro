@@ -3,7 +3,6 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import CarruselNovedades from '../components/CarruselNovedades.astro';
 import Categorias from '../components/Categorias.astro';
-import Recorrido from '../components/Recorrido.astro';
 import SeccionUbicacion from '../components/SeccionUbicacion.astro';
 import { getNovedades } from '../lib/novedades';
 import planta from '../assets/fabrica/portada-planta.jpg';
@@ -53,8 +52,6 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
       </div>
     </div>
   </section>
-
-  <Recorrido />
 
   <CarruselNovedades novedades={ultimasNovedades} />
 
