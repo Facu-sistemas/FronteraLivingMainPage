@@ -19,9 +19,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^simulador.*$ /living/ [NC,R=301,L]
 
   # Páginas del sitio nuevo que se sacaron (04/12/2026): "Nuestra fábrica" pasó a ser Empresa;
-  # Dónde comprar y Distribuidores se quitaron por ahora.
+  # Dónde comprar, Distribuidores y Garantía (reclamos van por otro canal) se quitaron.
   RewriteRule ^fabrica/?$ /empresa/ [NC,R=301,L]
-  RewriteRule ^(donde-comprar|distribuidores)/?$ /contacto/ [NC,R=301,L]
+  RewriteRule ^(donde-comprar|distribuidores|garantia)/?$ /contacto/ [NC,R=301,L]
 </IfModule>
 
 <IfModule mod_headers.c>
