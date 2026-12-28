@@ -55,7 +55,7 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
   <!-- Productos por categoría -->
   <section class="seccion productos" aria-labelledby="t-productos">
     <div class="contenedor">
-      <h2 id="t-productos" class="visualmente-oculto">Productos</h2>
+      <h2 id="t-productos" class="titulo-editorial titulo-seccion">Nuestros productos <em>destacados.</em></h2>
       <Categorias />
     </div>
   </section>
@@ -155,5 +155,6 @@ const fijaEscritorio = await getImage({ src: planta, width: 1600, format: 'webp'
   }
 
   .nosotros { padding-block: clamp(3rem, 2rem + 4vw, 6rem); }
+  .titulo-seccion { font-size: var(--t-h2); margin-block-end: 1.75rem; }
   .productos { padding-block: clamp(2.5rem, 2rem + 2vw, 4rem); background: var(--blanco); }
 </style>

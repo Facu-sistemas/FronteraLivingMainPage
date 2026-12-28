@@ -30,6 +30,8 @@ export const contacto = {
   ],
   rotativas: { texto: '(3564) 431130', href: 'tel:+543564431130' },
   rrhh: '/trabaja-con-nosotros/',
+  /** Contacto para proveedores. Por ahora, el teléfono general: cambiar por el mail o interno de Compras cuando lo pasen. */
+  proveedores: { texto: '(3564) 445900', href: 'tel:+543564445900' },
 } as const;
 
 export const numeros = [

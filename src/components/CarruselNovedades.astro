@@ -19,7 +19,7 @@ const tarjetas = Array.from({ length: total * vueltas }, (_, i) => ({ n: novedad
      Pasa sola cada 6 s; frena con el mouse o el foco encima, y no vuelve a arrancar si alguien usa las flechas.
      Celular: se deslizan con el dedo. -->
 <section class="novedades" aria-labelledby="t-novedades" data-carrusel>
-  <h2 id="t-novedades" class="visualmente-oculto">Novedades</h2>
+  <div class="contenedor"><h2 id="t-novedades" class="titulo-editorial titulo">Novedades</h2></div>
   <div class="contenedor marco">
     <button class="flecha" type="button" aria-label="Novedad anterior" data-anterior hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -87,6 +87,7 @@ const tarjetas = Array.from({ length: total * vueltas }, (_, i) => ({ n: novedad
 
 <style>
   .novedades { overflow: clip; padding-block: 2.5rem; background: linear-gradient(var(--gris-oscuro) 45%, var(--gris-medio)); }
+  .titulo { font-size: var(--t-h2); color: var(--blanco); margin-block-end: 1.75rem; }
   .marco { position: relative; }
   .pista {
     display: flex;

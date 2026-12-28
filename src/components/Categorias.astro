@@ -2,13 +2,11 @@
 import { Image } from 'astro:assets';
 import living from '../assets/productos/marea/marea-rinconero-chaise.webp';
 import colchones from '../assets/productos/comfy/comfy-ambiente.webp';
-import hoteleria from '../assets/productos/comfy/comfy-ambiente-manta.webp';
 
 // Categorías de productos: se usan en el Inicio y en /productos/.
 const categorias = [
   { href: '/living/', nombre: 'Living', foto: living, recorte: true },
   { href: '/descanso/', nombre: 'Colchones', foto: colchones, recorte: false },
-  { href: '/hoteleria/', nombre: 'Hotelería', foto: hoteleria, recorte: false },
 ];
 ---
 
@@ -16,7 +14,7 @@ const categorias = [
   {categorias.map((c) => (
     <li>
       <a href={c.href} class:list={{ recorte: c.recorte }}>
-        <Image src={c.foto} alt="" widths={[400, 640, 960]} sizes="(min-width: 48rem) 33vw, 100vw" loading="lazy" />
+        <Image src={c.foto} alt="" widths={[400, 640, 960]} sizes="(min-width: 48rem) 50vw, 100vw" loading="lazy" />
         <span class="nombre">{c.nombre}<small>Ver más</small></span>
       </a>
     </li>
@@ -34,7 +32,7 @@ const categorias = [
   small { font-size: 0.85rem; font-weight: 400; }
   a:hover small { text-decoration: underline; }
   @media (min-width: 48rem) {
-    .categorias { grid-template-columns: repeat(3, 1fr); }
-    a { aspect-ratio: 4 / 3; }
+    .categorias { grid-template-columns: repeat(2, 1fr); }
+    a { aspect-ratio: auto; block-size: 21rem; } /* bajas a propósito: no tienen que ocupar toda la pantalla */
   }
 </style>

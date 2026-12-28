@@ -14,13 +14,16 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 - Carrusel de novedades: alto fijo y las tarjetas se deslizan de una a otra.
 - Se quitó todo lo de reclamos y la página Garantía: se manejan por otro canal.
 - Revisión contra el Manual de Marca 2025: "fabrica y comercializa" sobre el logo en el pie, misión y visión con el texto oficial y fondo de novedades en grises institucionales.
+- Inicio: títulos "Novedades" y "Nuestros productos destacados"; se quitó Hotelería de las categorías.
+- Contacto: acceso para proveedores.
 
 **A prueba (no definitivo)**
 - Portada con video de la planta en lugar de la foto. Falta la opinión del equipo; si no convence, vuelve la foto.
 
 **Pendiente**
 - Redes sociales: faltan los links.
-- Foto de un sillón ambientado y foto propia de Hotelería.
+- Foto de un sillón ambientado.
+- Mail o interno de Compras para el acceso de proveedores (hoy usa el teléfono general).
 - Pictogramas del manual en las fichas de colchones: falta saber cuáles lleva cada modelo.
 - Animaciones sutiles en textos e imágenes.
 - Forma de cargar contenidos sin tocar archivos.
