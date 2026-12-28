@@ -38,10 +38,11 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 | Fecha | Versión | Respaldo de lo anterior |
 |---|---|---|
 | 28/12/2026 | rama `cambios-presentacion`, commit 335c583 | `/home/frontera/respaldo-prueba-2026-12-28.zip` (cPanel) |
+| 28/12/2026 (tarde) | rama `animaciones-gsap`, commit b36d59e: animaciones y video aéreo | `/home/frontera/respaldo-prueba-2026-12-28-b.zip` (cPanel) |
 
 **Para volver atrás:** en el Administrador de archivos de cPanel, extraer el zip de respaldo con destino `/home/frontera/` (ya trae adentro la carpeta `prueba.fronteraliving.com`) y aceptar que reemplace. Las carpetas nuevas (`empresa`, `productos`, `video`) quedan sin enlazar y se pueden borrar. La web oficial (`public_html`) no se tocó.
 
-## A prueba, solo en local: animaciones en el Inicio (rama `animaciones-gsap`, 28/12/2026)
+## A prueba: animaciones en el Inicio (rama `animaciones-gsap`, 28/12/2026)
 
 - Portada: entrada del título y, al bajar, el video se enmarca.
 - Quiénes somos: el título se va llenando de color al leerlo.
