@@ -21,6 +21,7 @@ Pedido en la presentación "Cambios páginas web 2026". Cada etapa se revisa y s
 - Portada con video de la planta en lugar de la foto. Falta la opinión del equipo; si no convence, vuelve la foto.
 
 **Pendiente**
+- **Antes de publicar:** reemplazar o borrar la novedad de ejemplo "El Eclipse se viste de pana azul" (es ficticia).
 - Redes sociales: faltan los links.
 - Foto de un sillón ambientado.
 - Mail o interno de Compras para el acceso de proveedores (hoy usa el teléfono general).
